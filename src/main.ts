@@ -42,7 +42,7 @@ function ispisiPodnozje(podaci: Podaci): void {
       Izvor: Grad Zagreb —
       <a href="https://transparentnost.zagreb.hr" target="_blank" rel="noopener noreferrer">iTransparentnost</a>
       i <a href="https://data.zagreb.hr" target="_blank" rel="noopener noreferrer">data.zagreb.hr</a>.
-      ${escapeHtml(datum(meta.prvi_datum))} – ${escapeHtml(datum(meta.zadnji_datum))}.
+      ${escapeHtml(datum(meta.prvi_datum))} – ${escapeHtml(datum(meta.zadnji_datum))}
     </p>
     <p>
       <a href="${escapeHtml(import.meta.env.BASE_URL)}data/preuzimanje/primatelji.csv" download>Preuzmi podatke</a>

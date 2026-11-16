@@ -1,0 +1,42 @@
+# Objavljuje izgrađenu stranicu na GitHub Pages.
+# Postoji kao zamjenska adresa jer mnoge poslovne i institucionalne mreže
+# blokiraju cijelu domenu *.workers.dev (i *.pages.dev) kao kategoriju,
+# pa im Cloudflare adresa nije dostupna. Domena github.io u pravilu prolazi.
+name: Objavi na GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  objava:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.objavi.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: objavi
+        uses: actions/deploy-pages@v4

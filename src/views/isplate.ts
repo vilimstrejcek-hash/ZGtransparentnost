@@ -49,6 +49,17 @@ export async function prikaziIsplate(
     .then((o) => o.json());
   const mjeseci = indeks.mjeseci.map((m) => m.mjesec);
   const zadnji = mjeseci[mjeseci.length - 1] ?? "";
+
+  // Portal objavljuje isplate s nekoliko dana zadrške, pa je mjesec u kojem
+  // podaci završavaju redovito krnj. Usporedba s punim lanjskim mjesecom tada
+  // ne znači ništa — prosinac do 14. uvijek "pada" naspram cijelog prosinca —
+  // pa se za takav mjesec izostavlja.
+  const zadnjiMjesec = meta.zadnji_datum.slice(0, 7);
+  const krajZadnjegMjeseca = new Date(Date.UTC(
+    Number(zadnjiMjesec.slice(0, 4)), Number(zadnjiMjesec.slice(5, 7)), 0,
+  )).toISOString().slice(0, 10);
+  const nepotpun = (mjesec: string): boolean =>
+    mjesec === zadnjiMjesec && meta.zadnji_datum < krajZadnjegMjeseca;
   const godineSPodacima = [...new Set(mjeseci.map((m) => m.slice(0, 4)))].sort().reverse();
 
   /** Mjeseci koji u odabranoj godini uopće imaju isplata. */
@@ -209,9 +220,19 @@ export async function prikaziIsplate(
     const [g, m] = f.mjesec.split("-");
     const lani = `${Number(g) - 1}-${m}`;
     const laniPodatak = indeks.mjeseci.find((x) => x.mjesec === lani);
-    const promjena = laniPodatak && laniPodatak.ukupno
+    const promjena = laniPodatak && laniPodatak.ukupno && !nepotpun(f.mjesec)
       ? (sviZbroj / laniPodatak.ukupno - 1) * 100
       : null;
+
+    const karticaLani = nepotpun(f.mjesec) ? "" : `
+      <div class="brojka">
+        <p class="brojka__oznaka">Prema istom mjesecu lani</p>
+        <div class="brojka__vrijednost">${promjena === null ? "—"
+          : `${promjena >= 0 ? "+" : ""}${escapeHtml(postotak(promjena))}`}</div>
+        <p class="brojka__dodatak">${laniPodatak
+          ? `${escapeHtml(mjesecNaziv(lani))}: ${escapeHtml(eurKratko(laniPodatak.ukupno))}`
+          : "nema podatka za lani"}</p>
+      </div>`;
 
     const filtrirano = f.namjena || f.podskupina || f.ured || f.upit.trim();
     sazetak.innerHTML = `
@@ -221,14 +242,7 @@ export async function prikaziIsplate(
         <p class="brojka__dodatak">${escapeHtml(broj(redci.length))} stavki${
           filtrirano ? ` od ${escapeHtml(broj(p.redci.length))}` : ""}</p>
       </div>
-      <div class="brojka">
-        <p class="brojka__oznaka">Prema istom mjesecu lani</p>
-        <div class="brojka__vrijednost">${promjena === null ? "—"
-          : `${promjena >= 0 ? "+" : ""}${escapeHtml(postotak(promjena))}`}</div>
-        <p class="brojka__dodatak">${laniPodatak
-          ? `${escapeHtml(mjesecNaziv(lani))}: ${escapeHtml(eurKratko(laniPodatak.ukupno))}`
-          : "nema podatka za lani"}</p>
-      </div>
+      ${karticaLani}
       <div class="brojka">
         <p class="brojka__oznaka">Dana s isplatama</p>
         <div class="brojka__vrijednost">${escapeHtml(broj(new Set(p.redci.map((r) => r[0])).size))}</div>

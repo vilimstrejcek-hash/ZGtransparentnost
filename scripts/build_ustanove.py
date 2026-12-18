@@ -19,6 +19,8 @@ import re
 import unicodedata
 from pathlib import Path
 
+import granica
+
 ROOT = Path(__file__).resolve().parent.parent
 GEO = ROOT / "Data za prototip" / "geo"
 ISPLATE = ROOT / "Data za prototip" / "api" / "isplate.jsonl"
@@ -61,6 +63,8 @@ def ucitaj_primatelje() -> tuple[dict[str, dict], dict[str, list[str]], dict[tup
     with ISPLATE.open(encoding="utf-8") as f:
         for linija in f:
             r = json.loads(linija)
+            if not granica.unutar(r.get("datum")):
+                continue
             if r.get("tipOsobe") == "F":
                 continue
             oib = (r.get("oib") or "").strip()

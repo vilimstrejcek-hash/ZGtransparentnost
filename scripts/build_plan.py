@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pandas as pd
 
+import granica
+
 ROOT = Path(__file__).resolve().parent.parent
 PLANOVI = ROOT / "Data za prototip" / "proracun"
 ISPLATE = ROOT / "Data za prototip" / "api" / "isplate.jsonl"
@@ -55,6 +57,8 @@ def ucitaj_isplate(godina: str) -> dict[tuple[str, str], float]:
     with ISPLATE.open(encoding="utf-8") as f:
         for linija in f:
             r = json.loads(linija)
+            if not granica.unutar(r.get("datum")):
+                continue
             if not r["datum"].startswith(godina):
                 continue
             for p in (r.get("dodatniPodaci") or []):

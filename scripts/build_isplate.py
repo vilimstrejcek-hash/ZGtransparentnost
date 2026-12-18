@@ -18,6 +18,8 @@ import json
 import re
 from pathlib import Path
 
+import granica
+
 ROOT = Path(__file__).resolve().parent.parent
 ULAZ = ROOT / "Data za prototip" / "api" / "isplate.jsonl"
 IZLAZ = ROOT / "public" / "data" / "isplate"
@@ -54,6 +56,8 @@ def main() -> None:
     with ULAZ.open(encoding="utf-8") as f:
         for linija in f:
             r = json.loads(linija)
+            if not granica.unutar(r.get("datum")):
+                continue
             fizicka = r.get("tipOsobe") == "F" or r.get("primatelj") == "GDPR"
             datum = r["datum"][:10]
             naziv = GDPR_NAZIV if fizicka else sazmi(r.get("primatelj") or "", 70)

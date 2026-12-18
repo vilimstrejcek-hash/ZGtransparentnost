@@ -18,6 +18,8 @@ from pathlib import Path
 
 import pandas as pd
 
+import granica
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "Data za prototip"
 API_CACHE = DATA_DIR / "api" / "isplate.jsonl"
@@ -110,6 +112,8 @@ def ucitaj_api() -> tuple[pd.DataFrame, list[dict]]:
             if not linija:
                 continue
             r = json.loads(linija)
+            if not granica.unutar(r.get("datum")):
+                continue
 
             # Fizičke osobe su u izvoru anonimizirane. Oslanjamo se na tipOsobe,
             # ne na sadržaj polja: kod dijela zapisa ime ipak procuri u

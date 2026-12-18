@@ -2,11 +2,11 @@
  "naslov": "Transparentnost+ — obrađeni otvoreni podaci",
  "licenca": "CC BY 4.0",
  "pripisivanje": "Transparentnost+ (STRX), obrada javnih podataka Grada Zagreba, CC BY 4.0",
- "datum_obrade": "2026-09-15",
- "pripremljeno": "2026-09-15",
+ "datum_obrade": "2026-12-18",
+ "pripremljeno": "2026-12-18",
  "razdoblje": {
   "od": "2024-01-02",
-  "do": "2026-09-10"
+  "do": "2026-12-14"
  },
  "skupovi": [
   {
@@ -14,28 +14,28 @@
    "opis": "Isplate po namjeni (funkcijska klasifikacija, COFOG)",
    "redaka": 44,
    "csv": "data/preuzimanje/isplate_po_namjeni.csv",
-   "bajtova": 2433
+   "bajtova": 2438
   },
   {
    "ime": "isplate_po_uredu",
    "opis": "Isplate po gradskom uredu (organizacijska klasifikacija)",
    "redaka": 68,
    "csv": "data/preuzimanje/isplate_po_uredu.csv",
-   "bajtova": 6132
+   "bajtova": 6141
   },
   {
    "ime": "isplate_po_ekonomskoj",
    "opis": "Isplate po vrsti rashoda (ekonomska klasifikacija)",
-   "redaka": 382,
+   "redaka": 391,
    "csv": "data/preuzimanje/isplate_po_ekonomskoj.csv",
-   "bajtova": 27898
+   "bajtova": 28731
   },
   {
    "ime": "primatelji",
    "opis": "Svi primatelji po godini",
-   "redaka": 13026,
+   "redaka": 13717,
    "csv": "data/preuzimanje/primatelji.csv",
-   "bajtova": 794352
+   "bajtova": 838898
   },
   {
    "ime": "gradske_cetvrti",
@@ -49,28 +49,28 @@
    "opis": "Gradske ustanove s koordinatama i pripisanim isplatama",
    "redaka": 513,
    "csv": "data/preuzimanje/ustanove.csv",
-   "bajtova": 52401
+   "bajtova": 52428
   },
   {
    "ime": "plan_i_izvrsenje",
    "opis": "Plan rashoda i isplate s gradskog računa",
    "redaka": 60,
    "csv": "data/preuzimanje/plan_i_izvrsenje.csv",
-   "bajtova": 4505
+   "bajtova": 4520
   },
   {
    "ime": "iznad_plana",
    "opis": "Stavke isplaćene iznad objavljenog plana",
    "redaka": 60,
    "csv": "data/preuzimanje/iznad_plana.csv",
-   "bajtova": 8029
+   "bajtova": 7965
   },
   {
    "ime": "po_mjesecu",
    "opis": "Isplate po mjesecu",
-   "redaka": 33,
+   "redaka": 36,
    "csv": "data/preuzimanje/po_mjesecu.csv",
-   "bajtova": 1029
+   "bajtova": 1122
   }
  ],
  "izvori": [

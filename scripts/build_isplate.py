@@ -19,6 +19,7 @@ import re
 from pathlib import Path
 
 import granica
+import zastita
 
 ROOT = Path(__file__).resolve().parent.parent
 ULAZ = ROOT / "Data za prototip" / "api" / "isplate.jsonl"
@@ -63,7 +64,7 @@ def main() -> None:
             naziv = GDPR_NAZIV if fizicka else sazmi(r.get("primatelj") or "", 70)
             oib = "" if fizicka else (r.get("oib") or "").strip()
             opis = sazmi(r.get("opis") or "", 110)
-            racun = sazmi(r.get("brojRacuna") or "", 30)
+            racun = sazmi(zastita.bez_ibana(r.get("brojRacuna") or ""), 30)
             ugovor = sazmi(r.get("brojUgovora") or "", 24)
 
             pozicije = [p for p in (r.get("dodatniPodaci") or [])

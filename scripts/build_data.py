@@ -19,6 +19,7 @@ from pathlib import Path
 import pandas as pd
 
 import granica
+import zastita
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "Data za prototip"
@@ -130,7 +131,7 @@ def ucitaj_api() -> tuple[pd.DataFrame, list[dict]]:
                 "OIB": oib,
                 "Mjesto": mjesto,
                 "Valuta": r.get("valuta") or "EUR",
-                "Broj računa": (r.get("brojRacuna") or "").strip(),
+                "Broj računa": zastita.bez_ibana((r.get("brojRacuna") or "").strip()),
                 "Broj ugovora": (r.get("brojUgovora") or "").strip(),
                 "Opis": (r.get("opis") or "").strip(),
                 "Datum računa": r.get("datumRacuna") or "",

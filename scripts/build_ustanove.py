@@ -2,7 +2,7 @@
 """Spaja geolocirane gradske ustanove s primateljima isplata.
 
 Ulaz:  Data za prototip/geo/*.geojson  (data.zagreb.hr, geoportal)
-       Data za prototip/api/isplate.jsonl
+       Data za prototip/api/dani/ (vidi scripts/dohvat.py)
 Izlaz: public/data/ustanove.json
 
 Spajanje ide po nazivu jer geoportal ne objavljuje OIB. Zato se traži točno
@@ -20,10 +20,10 @@ import unicodedata
 from pathlib import Path
 
 import granica
+import izvor
 
 ROOT = Path(__file__).resolve().parent.parent
 GEO = ROOT / "Data za prototip" / "geo"
-ISPLATE = ROOT / "Data za prototip" / "api" / "isplate.jsonl"
 IZLAZ = ROOT / "public" / "data" / "ustanove.json"
 
 VRSTE = {
@@ -60,19 +60,22 @@ def ucitaj_primatelje() -> tuple[dict[str, dict], dict[str, list[str]], dict[tup
     broj: collections.Counter[str] = collections.Counter()
     naziv: dict[str, str] = {}
 
-    with ISPLATE.open(encoding="utf-8") as f:
-        for linija in f:
-            r = json.loads(linija)
-            if not granica.unutar(r.get("datum")):
-                continue
-            if r.get("tipOsobe") == "F":
-                continue
-            oib = (r.get("oib") or "").strip()
-            if not oib:
-                continue
-            ukupno[oib] += float(r["iznos"])
-            broj[oib] += 1
-            naziv[oib] = r.get("primatelj") or ""
+    # Redak je pozicija, pa se isplate broje po oznaci, da broj ne naraste.
+    vidjene: dict[str, set] = collections.defaultdict(set)
+    for r in izvor.redci(dopuni_ugovore=False):
+        if not granica.unutar(r.get("Datum")):
+            continue
+        oib = (r.get("OIB") or "").strip()
+        if not oib or oib == "GDPR":     # fizičke osobe se ne razvrstavaju
+            continue
+        iznos = (r.get("Iznos na poziciji") or "").strip()
+        if not iznos:
+            continue
+        ukupno[oib] += float(iznos)
+        vidjene[oib].add(izvor.kljuc_isplate(r))
+        naziv[oib] = r.get("Primatelj") or ""
+    for oib, k in vidjene.items():
+        broj[oib] = len(k)
 
     primatelji = {o: {"naziv": naziv[o], "ukupno": round(ukupno[o], 2), "broj_isplata": broj[o]}
                   for o in ukupno}

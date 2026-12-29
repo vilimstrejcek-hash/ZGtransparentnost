@@ -17,10 +17,10 @@ from pathlib import Path
 import pandas as pd
 
 import granica
+import izvor
 
 ROOT = Path(__file__).resolve().parent.parent
 PLANOVI = ROOT / "Data za prototip" / "proracun"
-ISPLATE = ROOT / "Data za prototip" / "api" / "isplate.jsonl"
 IZLAZ = ROOT / "public" / "data" / "plan.json"
 
 NAJVISE = 30
@@ -52,23 +52,31 @@ def ucitaj_plan(putanja: Path) -> tuple[dict, dict] | None:
     return plan, nazivi
 
 
+# Dnevni se zapis čita jednom za sve godine; inače bi se tisuću datoteka
+# otvaralo iznova za svaku godinu plana.
+_po_godini: dict[str, dict[tuple[str, str], float]] | None = None
+
+
+def _sve_isplate() -> dict[str, dict[tuple[str, str], float]]:
+    global _po_godini
+    if _po_godini is not None:
+        return _po_godini
+    _po_godini = collections.defaultdict(lambda: collections.defaultdict(float))
+    for r in izvor.redci(dopuni_ugovore=False):
+        datum = r.get("Datum") or ""
+        if not granica.unutar(datum):
+            continue
+        iznos = (r.get("Iznos na poziciji") or "").strip()
+        if not iznos:
+            continue
+        prog = izvor.sifra(r.get("Programska klasifikacija"))
+        ek = izvor.sifra(r.get("Ekonomska klasifikacija"))
+        _po_godini[datum[:4]][(prog, ek)] += float(iznos)
+    return _po_godini
+
+
 def ucitaj_isplate(godina: str) -> dict[tuple[str, str], float]:
-    isplate: dict[tuple[str, str], float] = collections.defaultdict(float)
-    with ISPLATE.open(encoding="utf-8") as f:
-        for linija in f:
-            r = json.loads(linija)
-            if not granica.unutar(r.get("datum")):
-                continue
-            if not r["datum"].startswith(godina):
-                continue
-            for p in (r.get("dodatniPodaci") or []):
-                iznos = p.get("iznosPozicija")
-                if iznos is None:
-                    continue
-                prog = (p.get("progKlasifikacijaSifra") or "").strip()
-                ek = (p.get("kontoKlasifikacijaSifra") or "").strip()
-                isplate[(prog, ek)] += float(iznos)
-    return isplate
+    return _sve_isplate().get(godina, {})
 
 
 def za_godinu(godina: str, putanja: Path) -> dict | None:

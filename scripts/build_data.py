@@ -19,6 +19,7 @@ from pathlib import Path
 import pandas as pd
 
 import granica
+import izvor
 import zastita
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -95,6 +96,29 @@ def spoji_klasifikaciju(sifra: str | None, naziv: str | None) -> str:
     sifra = (sifra or "").strip()
     naziv = (naziv or "").strip()
     return f"{sifra} {naziv}".strip()
+
+
+def ucitaj_dane() -> tuple[pd.DataFrame, list[dict]]:
+    """Učitaj dnevni zapis iz scripts/dohvat.py.
+
+    Redci već dolaze u obliku koji clean() očekuje — izvoz s portala i naš
+    razgrnuti oblik imaju iste nazive stupaca. Posla ostaje samo granica
+    posljednjeg potpunog dana i uklanjanje IBAN-a iz broja računa.
+
+    Deduplikacija se ovdje ne smije dogoditi: svaki dan je provjeren prema
+    iznosu koji API prijavljuje, pa bi izbacivanje redaka razišlo objavljeni
+    zbroj s potvrdom. Zato svaki redak nosi vlastiti _uuid.
+    """
+    redci = []
+    for r in izvor.redci():
+        if not granica.unutar(r.get("Datum")):
+            continue
+        r = dict(r)
+        r["Broj računa"] = zastita.bez_ibana((r.get("Broj računa") or "").strip())
+        redci.append(r)
+    if not redci:
+        raise SystemExit("Dnevni zapis je prazan — pokreni scripts/dohvat.py.")
+    return pd.DataFrame(redci, dtype=str), izvor.opis()
 
 
 def ucitaj_api() -> tuple[pd.DataFrame, list[dict]]:
@@ -209,7 +233,11 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     df = df.dropna(subset=["iznos", "datum"])
 
     kljuc = DEDUP_KEY
-    if "_uuid" in df.columns and df["_uuid"].notna().any():
+    if "_redak" in df.columns:
+        # Dnevni je zapis provjeren prema iznosu koji API prijavljuje, pa se
+        # redci ne smiju izbacivati — ključ je jedinstven po retku.
+        kljuc = ["_redak"]
+    elif "_uuid" in df.columns and df["_uuid"].notna().any():
         # API već daje jedinstvenu oznaku isplate, pa je dovoljna ona plus pozicija.
         kljuc = ["_uuid", "Pozicija", "Iznos na poziciji"]
     df = df.drop_duplicates(subset=kljuc)
@@ -690,7 +718,14 @@ def write_json(path: Path, data) -> None:
 
 
 def main() -> None:
-    if API_CACHE.exists():
+    if izvor.dostupan():
+        nepotvrdjeni = izvor.nepotvrdjeni()
+        print(f"Izvor: dnevni zapis, {len(izvor.datoteke())} dana.")
+        if nepotvrdjeni:
+            print(f"  UPOZORENJE: {len(nepotvrdjeni)} dana nije potvrđeno "
+                  f"(prvi: {nepotvrdjeni[0]}).")
+        raw, izvori = ucitaj_dane()
+    elif API_CACHE.exists():
         print(f"Izvor: predmemorij API-ja ({API_CACHE.relative_to(ROOT)}).")
         raw, izvori = ucitaj_api()
     else:

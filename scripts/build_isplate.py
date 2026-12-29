@@ -19,10 +19,10 @@ import re
 from pathlib import Path
 
 import granica
+import izvor
 import zastita
 
 ROOT = Path(__file__).resolve().parent.parent
-ULAZ = ROOT / "Data za prototip" / "api" / "isplate.jsonl"
 IZLAZ = ROOT / "public" / "data" / "isplate"
 
 GDPR_NAZIV = "Fizičke osobe (anonimizirano)"
@@ -54,39 +54,31 @@ def main() -> None:
 
     po_mjesecu: dict[str, list[dict]] = collections.defaultdict(list)
 
-    with ULAZ.open(encoding="utf-8") as f:
-        for linija in f:
-            r = json.loads(linija)
-            if not granica.unutar(r.get("datum")):
-                continue
-            fizicka = r.get("tipOsobe") == "F" or r.get("primatelj") == "GDPR"
-            datum = r["datum"][:10]
-            naziv = GDPR_NAZIV if fizicka else sazmi(r.get("primatelj") or "", 70)
-            oib = "" if fizicka else (r.get("oib") or "").strip()
-            opis = sazmi(r.get("opis") or "", 110)
-            racun = sazmi(zastita.bez_ibana(r.get("brojRacuna") or ""), 30)
-            ugovor = sazmi(r.get("brojUgovora") or "", 24)
-
-            pozicije = [p for p in (r.get("dodatniPodaci") or [])
-                        if p.get("iznosPozicija") is not None]
-            if not pozicije:
-                pozicije = [{}]
-
-            for p in pozicije:
-                iznos = p.get("iznosPozicija")
-                po_mjesecu[datum[:7]].append({
-                    "d": datum,
-                    "n": naziv,
-                    "o": oib,
-                    "i": round(float(iznos if iznos is not None else r["iznos"]), 2),
-                    "t": opis,
-                    "u": (p.get("orgKlasifikacijaSifra") or "").strip(),
-                    "f": odjeljak(p.get("funkKlasifikacijaSifra") or ""),
-                    "fs": (p.get("funkKlasifikacijaSifra") or "").strip(),
-                    "e": (p.get("kontoKlasifikacijaSifra") or "").strip(),
-                    "r": racun,
-                    "g": ugovor,
-                })
+    # Redak dnevnog zapisa je već proračunska pozicija, pa se ništa ne razgrće.
+    for r in izvor.redci():
+        if not granica.unutar(r.get("Datum")):
+            continue
+        iznos = (r.get("Iznos na poziciji") or "").strip()
+        if not iznos:
+            continue
+        datum = (r.get("Datum") or "")[:10]
+        # Izvor fizičke osobe označava s "GDPR" u OIB-u; ime zna procuriti
+        # (npr. javni bilježnici), pa se ide po OIB-u, ne po imenu.
+        fizicka = (r.get("OIB") or "").strip() == "GDPR"
+        funk = izvor.sifra(r.get("Funkcijska klasifikacija"))
+        po_mjesecu[datum[:7]].append({
+            "d": datum,
+            "n": GDPR_NAZIV if fizicka else sazmi(r.get("Primatelj") or "", 70),
+            "o": "" if fizicka else (r.get("OIB") or "").strip(),
+            "i": round(float(iznos), 2),
+            "t": sazmi(r.get("Opis") or "", 110),
+            "u": izvor.sifra(r.get("Organizacijska klasifikacija")),
+            "f": odjeljak(funk),
+            "fs": funk,
+            "e": izvor.sifra(r.get("Ekonomska klasifikacija")),
+            "r": sazmi(zastita.bez_ibana(r.get("Broj računa") or ""), 30),
+            "g": sazmi(r.get("Broj ugovora") or "", 24),
+        })
 
     popis = []
     ukupno_bajtova = 0

@@ -14,28 +14,28 @@
    "opis": "Isplate po namjeni (funkcijska klasifikacija, COFOG)",
    "redaka": 44,
    "csv": "data/preuzimanje/isplate_po_namjeni.csv",
-   "bajtova": 2439
+   "bajtova": 2438
   },
   {
    "ime": "isplate_po_uredu",
    "opis": "Isplate po gradskom uredu (organizacijska klasifikacija)",
    "redaka": 68,
    "csv": "data/preuzimanje/isplate_po_uredu.csv",
-   "bajtova": 5911
+   "bajtova": 5906
   },
   {
    "ime": "isplate_po_ekonomskoj",
    "opis": "Isplate po vrsti rashoda (ekonomska klasifikacija)",
    "redaka": 391,
    "csv": "data/preuzimanje/isplate_po_ekonomskoj.csv",
-   "bajtova": 28739
+   "bajtova": 28735
   },
   {
    "ime": "primatelji",
    "opis": "Svi primatelji po godini",
-   "redaka": 13776,
+   "redaka": 13778,
    "csv": "data/preuzimanje/primatelji.csv",
-   "bajtova": 842592
+   "bajtova": 842626
   },
   {
    "ime": "gradske_cetvrti",

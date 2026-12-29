@@ -309,6 +309,11 @@ input[type="search"].polje {
 .dno li { margin-bottom: 5px; }
 .dno a { color: #cfcfcf; }
 .dno p { margin: 0 0 6px; }
+/* #afafaf daje 4,91:1 na pozadini podnožja — iznad AA praga od 4,5:1 za
+   ovu veličinu teksta, a i dalje prigušenije od ostatka podnožja. */
+.dno__svjezina { color: #afafaf; font-size: 0.8rem; }
+/* Bez ovoga se datum lomi na pola preko dva retka. */
+.dno__svjezina time { white-space: nowrap; }
 
 @media (max-width: 900px) {
   .hero__unutra { grid-template-columns: 1fr; }

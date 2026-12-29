@@ -1,7 +1,7 @@
 import "./style.css";
 import { ocistiGrafove } from "./charts";
 import { ucitajPodatke, type Podaci } from "./data";
-import { datum, escapeHtml } from "./format";
+import { datum, datumVrijeme, escapeHtml } from "./format";
 
 const glavno = document.querySelector<HTMLElement>("#glavno")!;
 const REPO = "https://github.com/vilimstrejcek-hash/ZGtransparentnost";
@@ -35,8 +35,33 @@ function oznaciNavigaciju(prikaz: Prikaz): void {
   }
 }
 
+/**
+ * Koliko su podaci svježi. Oznaka sinkronizacije je posjetitelju važnija od
+ * vremena naše obrade: govori koliko je svjež sam izvor Grada, a ne koliko
+ * često mi gradimo stranicu. Oba su polja neobavezna, pa se izostavljaju kad
+ * ih nema, a vrijeme obrade se povuče na puki datum ako nema punu oznaku.
+ */
+function svjezina(meta: Podaci["meta"]): string {
+  const vrijeme = (iso: string, tekst: string): string =>
+    `<time datetime="${escapeHtml(iso)}">${escapeHtml(tekst)}</time>`;
+
+  const dijelovi: string[] = [];
+  if (meta.izvor_sinkroniziran) {
+    dijelovi.push(
+      `Izvor sinkroniziran ${vrijeme(meta.izvor_sinkroniziran, datumVrijeme(meta.izvor_sinkroniziran))}`,
+    );
+  }
+  if (meta.osvjezeno) {
+    dijelovi.push(`obrađeno ${vrijeme(meta.osvjezeno, datumVrijeme(meta.osvjezeno))}`);
+  } else if (meta.datum_obrade) {
+    dijelovi.push(`obrađeno ${vrijeme(meta.datum_obrade, datum(meta.datum_obrade))}`);
+  }
+  return dijelovi.join(" · ");
+}
+
 function ispisiPodnozje(podaci: Podaci): void {
   const { meta } = podaci;
+  const svjeze = svjezina(meta);
   document.querySelector<HTMLElement>("#podnozje-sadrzaj")!.innerHTML = `
     <p>
       Izvor: Grad Zagreb —
@@ -48,7 +73,8 @@ function ispisiPodnozje(podaci: Podaci): void {
       <a href="${escapeHtml(import.meta.env.BASE_URL)}data/preuzimanje/primatelji.csv" download>Preuzmi podatke</a>
       · <a href="${REPO}" target="_blank" rel="noopener noreferrer">Kod</a>
       · Transparentnost+
-    </p>`;
+    </p>
+    ${svjeze ? `<p class="dno__svjezina">${svjeze}</p>` : ""}`;
 }
 
 function prikaziGresku(poruka: string): void {

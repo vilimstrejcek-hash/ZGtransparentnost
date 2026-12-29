@@ -75,6 +75,31 @@ export function mjesecUGodini(brojMjeseca: number): string {
 }
 
 /** "2026-09-03" -> "3. 9. 2026." */
+/**
+ * Puna vremenska oznaka u zagrebačkom vremenu. `datum()` razbija ISO oznaku po
+ * crticama, pa na oznaci s vremenom daje nesmislicu — zato zaseban oblikovatelj.
+ */
+const SAMO_DATUM = new Intl.DateTimeFormat("hr-HR", {
+  day: "numeric",
+  month: "numeric",
+  year: "numeric",
+  timeZone: "Europe/Zagreb",
+});
+
+const SAMO_VRIJEME = new Intl.DateTimeFormat("hr-HR", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/Zagreb",
+});
+
+export function datumVrijeme(iso: string): string {
+  if (!iso) return "—";
+  const trenutak = new Date(iso);
+  if (Number.isNaN(trenutak.getTime())) return iso;
+  // Zajedno bi ispalo "29. 12. 2026. 01:00"; hrvatski traži "u" između.
+  return `${SAMO_DATUM.format(trenutak)} u ${SAMO_VRIJEME.format(trenutak)}`;
+}
+
 export function datum(iso: string): string {
   if (!iso) return "—";
   const [g, m, d] = iso.split("-");

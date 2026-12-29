@@ -689,8 +689,16 @@ def build_meta(df: pd.DataFrame, stats: dict, izvori: list[dict], n_profila: int
             f"od {raspon} Tekuća {tekuca_godina}. godina prirodno je nepotpuna."
         )
 
+    # `datum_obrade` je samo datum i ostaje radi zatečene sheme; `osvjezeno`
+    # nosi i vrijeme, a `izvor_sinkroniziran` govori koliko je svjež sam izvor,
+    # što je posjetitelju važnije od toga kad smo mi gradili stranicu.
+    sinkronizacija = izvor.sinkronizacija() if izvor.dostupan() else ""
+    sada = datetime.now(timezone.utc)
+
     return {
-        "datum_obrade": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "datum_obrade": sada.strftime("%Y-%m-%d"),
+        "osvjezeno": sada.replace(microsecond=0).isoformat(),
+        **({"izvor_sinkroniziran": sinkronizacija} if sinkronizacija else {}),
         "prvi_datum": dani[0],
         "zadnji_datum": dani[-1],
         "broj_isplata": int(df["_uuid"].nunique()) if "_uuid" in df.columns else stats["redaka_izlaz"],

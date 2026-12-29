@@ -206,6 +206,17 @@ def opis() -> list[dict]:
     return list(po_mjesecu.values())
 
 
+def sinkronizacija() -> str:
+    """Kad je Grad zadnji put sinkronizirao izvor, po njegovoj vlastitoj oznaci.
+
+    Dohvat uz svaki dan zapiše što `/itransparentnost/sync-info` javlja, pa je
+    najsvježija od tih oznaka ujedno i najbliže što imamo stvarnoj svježini
+    podataka — za razliku od vremena kad smo mi gradili stranicu.
+    """
+    oznake = [z.get("sinkronizacija") or "" for z in potvrde().get("dani", {}).values()]
+    return max((o for o in oznake if o), default="")
+
+
 def nepotvrdjeni() -> list[str]:
     return sorted(d for d, z in potvrde().get("dani", {}).items()
                   if not z.get("potvrdjen"))

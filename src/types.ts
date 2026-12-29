@@ -109,6 +109,10 @@ export interface PokrivenostGodina {
 
 export interface Meta {
   datum_obrade: string;
+  /** Kad je stranica zadnji put izgrađena (ISO 8601, UTC). */
+  osvjezeno?: string;
+  /** Kad je Grad zadnji put sinkronizirao izvor, po njegovoj vlastitoj oznaci. */
+  izvor_sinkroniziran?: string;
   prvi_datum: string;
   zadnji_datum: string;
   broj_isplata: number;

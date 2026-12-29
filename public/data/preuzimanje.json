@@ -6,7 +6,7 @@
  "pripremljeno": "2026-12-29",
  "razdoblje": {
   "od": "2024-01-02",
-  "do": "2026-12-23"
+  "do": "2026-12-24"
  },
  "skupovi": [
   {
@@ -33,9 +33,9 @@
   {
    "ime": "primatelji",
    "opis": "Svi primatelji po godini",
-   "redaka": 13778,
+   "redaka": 13799,
    "csv": "data/preuzimanje/primatelji.csv",
-   "bajtova": 842626
+   "bajtova": 843845
   },
   {
    "ime": "gradske_cetvrti",
@@ -63,7 +63,7 @@
    "opis": "Stavke isplaćene iznad objavljenog plana",
    "redaka": 60,
    "csv": "data/preuzimanje/iznad_plana.csv",
-   "bajtova": 8014
+   "bajtova": 7979
   },
   {
    "ime": "po_mjesecu",

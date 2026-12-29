@@ -29,3 +29,6 @@ Docs za prijavu/
 # Interni brief i kontekst prijave — ostaju lokalno
 BRIEF.md
 KONTEKST.md
+
+# Dnevnik automatskog osvježavanja (launchd)
+osvjezi.log

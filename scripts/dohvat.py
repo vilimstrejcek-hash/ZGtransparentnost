@@ -74,6 +74,10 @@ STUPAC_IZNOSA = "Iznos na poziciji"
 # a nijedan iznos se zbog toga ne gubi.
 UGOVORI_LIMIT = 250          # iznad 250 se popis uz filtre raspada
 UGOVORI_OFFSETI = (0, 250, 500, 750, 1000)   # dalje od 1000 poslužitelj ne ide
+# JSON popis služi samo za dopunu — broj ugovora i stvaran broj isplata. Iznosi
+# se ne oslanjaju na njega, pa se u njega ne ulaže puno zahtjeva: plitko se
+# dijeli i uzme što se dobije. Ono što izostane izgubi samo broj ugovora.
+UGOVORI_DUBINA = 4
 # Isplata nema oznaku u izvozu, pa se prepoznaje po ovim poljima zajedno.
 # Služi samo za izvještavanje: za odluku o potpunosti nije pouzdan, jer više
 # isplata zna dijeliti isti broj računa pa brojka ispadne manja od stvarne.
@@ -379,24 +383,36 @@ def ugovori_raspon(dan: datetime.date, lo: float, hi: float, dubina: int,
     izvoza, gdje su redci pozicije pa se zbrojevi ne moraju složiti.
     """
     nadeno, ocekivano = json_isplate(dan, lo, hi, izvjesce)
-    dobiveno = round(sum(float(s.get("iznos") or 0) for s in nadeno.values()), 2)
-    razlika = round(ocekivano - dobiveno, 2)
 
-    if abs(razlika) <= TOLERANCIJA:
+    # Popis zna vratiti nula stavki uz iznos koji nije nula — 15. 11. 2026.
+    # javlja 540,92 € i nijednu isplatu. To nije odrez nego odbijanje, i
+    # dijeljenje raspona tu ne pomaže: prije ove provjere je takav dan s pet
+    # isplata trošio 132 zahtjeva i opet ostao prazan.
+    if not nadeno:
+        if abs(ocekivano) > TOLERANCIJA:
+            izvjesce["ugovori_nepotpuno"].append(
+                {"od": round(lo, 2), "do": round(hi, 2), "prazno": ocekivano})
         return nadeno
 
-    if dubina >= NAJVECA_DUBINA or hi - lo < 0.02:
+    dobiveno = round(sum(float(s.get("iznos") or 0) for s in nadeno.values()), 2)
+    if abs(round(ocekivano - dobiveno, 2)) <= TOLERANCIJA:
+        return nadeno
+
+    if dubina >= UGOVORI_DUBINA or hi - lo < 0.02:
         izvjesce["ugovori_nepotpuno"].append({
-            "od": round(lo, 2), "do": round(hi, 2), "manjak": razlika,
+            "od": round(lo, 2), "do": round(hi, 2),
+            "manjak": round(ocekivano - dobiveno, 2),
         })
         return nadeno
 
     iznosi = sorted(float(s.get("iznos") or 0) for s in nadeno.values())
-    sredina = round(iznosi[len(iznosi) // 2], 2) if iznosi else round((lo + hi) / 2, 2)
+    sredina = round(iznosi[len(iznosi) // 2], 2)
     if not lo < sredina < hi:
         sredina = round((lo + hi) / 2, 2)
-    return {**ugovori_raspon(dan, lo, sredina, dubina + 1, izvjesce),
-            **ugovori_raspon(dan, round(sredina + 0.01, 2), hi, dubina + 1, izvjesce)}
+    spojeno = {**ugovori_raspon(dan, lo, sredina, dubina + 1, izvjesce),
+               **ugovori_raspon(dan, round(sredina + 0.01, 2), hi, dubina + 1, izvjesce)}
+    # Dijeljenje koje ne donese nijednu novu isplatu nema smisla ponavljati.
+    return spojeno if len(spojeno) > len(nadeno) else nadeno
 
 
 def dohvati_ugovore(dan: datetime.date, izvjesce: dict) -> dict:

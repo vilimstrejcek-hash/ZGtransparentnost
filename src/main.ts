@@ -64,9 +64,8 @@ function ispisiPodnozje(podaci: Podaci): void {
   const svjeze = svjezina(meta);
   document.querySelector<HTMLElement>("#podnozje-sadrzaj")!.innerHTML = `
     <p>
-      Izvor: Grad Zagreb —
-      <a href="https://transparentnost.zagreb.hr" target="_blank" rel="noopener noreferrer">iTransparentnost</a>
-      i <a href="https://data.zagreb.hr" target="_blank" rel="noopener noreferrer">data.zagreb.hr</a>.
+      Izvor: otvoreni podaci Grada Zagreba i
+      <a href="https://data.zagreb.hr" target="_blank" rel="noopener noreferrer">data.zagreb.hr</a>.
       ${escapeHtml(datum(meta.prvi_datum))} – ${escapeHtml(datum(meta.zadnji_datum))}
     </p>
     <p>

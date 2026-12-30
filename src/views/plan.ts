@@ -72,7 +72,6 @@ export function prikaziPlan(cilj: HTMLElement, podaci: Podaci): void {
         <p style="text-align:center;margin-top:14px" id="jos-okvir"></p>
       </section>
 
-      <section class="odjeljak" id="bez-plana"></section>
     </div>`;
 
   const brojke = cilj.querySelector<HTMLElement>("#brojke")!;
@@ -82,7 +81,6 @@ export function prikaziPlan(cilj: HTMLElement, podaci: Podaci): void {
   const sazetakPreko = cilj.querySelector<HTMLElement>("#sazetak-preko")!;
   const pretraga = cilj.querySelector<HTMLInputElement>("#pretraga")!;
   const josOkvir = cilj.querySelector<HTMLElement>("#jos-okvir")!;
-  const bezPlana = cilj.querySelector<HTMLElement>("#bez-plana")!;
 
   const zaGodinu = () => plan.godine[odabrana];
   const filtrirani = (): Prekoracenje[] =>
@@ -138,10 +136,6 @@ export function prikaziPlan(cilj: HTMLElement, podaci: Podaci): void {
         <div class="brojka__vrijednost">${escapeHtml(eurKratko(g.prekoracenja_iznos))}</div>
         <p class="brojka__dodatak">zbroj razlika</p>
       </div>
-      <div class="brojka">
-        <p class="brojka__oznaka">Bez stavke u planu</p>
-        <div class="brojka__vrijednost">${escapeHtml(eurKratko(g.bez_plana_iznos))}</div>
-        <p class="brojka__dodatak">${escapeHtml(broj(g.bez_plana_broj))} stavki</p>
       </div>`;
 
     sazetakPreko.textContent =
@@ -174,23 +168,6 @@ export function prikaziPlan(cilj: HTMLElement, podaci: Podaci): void {
       prikazano += KORAK;
       crtaj();
     });
-
-    bezPlana.innerHTML = g.bez_plana_broj
-      ? `<div class="odjeljak__zaglavlje">
-           <h2>Isplate bez stavke u planu</h2>
-           <span class="sitno">${escapeHtml(broj(g.bez_plana_broj))} stavki · ${escapeHtml(eurKratko(g.bez_plana_iznos))}</span>
-         </div>
-         <div class="tablica-okvir">
-           <table>
-             <thead><tr><th>Program</th><th>Vrsta rashoda</th><th class="broj">Isplaćeno</th></tr></thead>
-             <tbody>${g.bez_plana.map((b) => `<tr>
-               <td class="sitno">${escapeHtml(b.program_sifra)}</td>
-               <td class="sitno">${escapeHtml(b.ekonomska_sifra)}</td>
-               <td class="broj">${escapeHtml(eur(b.isplaceno))}</td>
-             </tr>`).join("")}</tbody>
-           </table>
-         </div>`
-      : "";
   }
 
   crtaj();

@@ -180,9 +180,6 @@ export interface PlanGodina {
   prekoracenja_broj: number;
   prekoracenja_iznos: number;
   prekoracenja: Prekoracenje[];
-  bez_plana_broj: number;
-  bez_plana_iznos: number;
-  bez_plana: { program_sifra: string; ekonomska_sifra: string; isplaceno: number }[];
 }
 
 export interface Plan {

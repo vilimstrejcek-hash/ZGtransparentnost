@@ -29,7 +29,6 @@ ROOT = Path(__file__).resolve().parent.parent
 PLANOVI = ROOT / "Data za prototip" / "proracun"
 IZLAZ = ROOT / "public" / "data" / "plan.json"
 
-PRAG_BEZ_PLANA = 100_000.0
 
 
 # Grad je 2024. objavljivao plan u drugoj shemi (stupci "Plan 2024." i sl.,
@@ -149,30 +148,23 @@ def za_godinu(godina: str, putanja: Path) -> dict | None:
         isplate = ucitaj_isplate(godina)
         osnova = "izvorni plan"
 
-    # Isplaćeno više nego što je planirano.
+    # Isplaćeno više nego što je planirano. Prag je cent: zbrajanje stotina
+    # tisuća iznosa ostavlja ostatke reda 1e-8, koji inače prolaze kao
+    # prekoračenje od 0,00 €.
     prekoracenja = []
     for k in set(isplate) & set(plan):
-        if plan[k] > 0 and isplate[k] > plan[k]:
+        razlika = round(isplate[k] - plan[k], 2)
+        if plan[k] > 0 and razlika >= 0.01:
             np_, ne, nr = nazivi.get(k, ("", "", ""))
             prekoracenja.append({
                 "program_sifra": k[0], "program_naziv": np_,
                 "ekonomska_sifra": k[1], "ekonomska_naziv": ne, "razdjel": nr,
                 "plan": round(plan[k], 2),
                 "isplaceno": round(isplate[k], 2),
-                "razlika": round(isplate[k] - plan[k], 2),
+                "razlika": razlika,
                 "omjer": round(isplate[k] / plan[k] * 100, 1),
             })
     prekoracenja.sort(key=lambda r: -r["razlika"])
-
-    # Isplaćeno, a u planu nema takve stavke.
-    bez_plana = []
-    for k, v in isplate.items():
-        if k not in plan and v >= PRAG_BEZ_PLANA:
-            bez_plana.append({
-                "program_sifra": k[0], "ekonomska_sifra": k[1],
-                "isplaceno": round(v, 2),
-            })
-    bez_plana.sort(key=lambda r: -r["isplaceno"])
 
     return {
         "osnova": osnova,
@@ -183,9 +175,6 @@ def za_godinu(godina: str, putanja: Path) -> dict | None:
         # Cijeli popis, ne samo najveći: tablica se pretražuje i preuzima kao
         # CSV, pa bi odrezan popis davao nepotpun izvoz.
         "prekoracenja": prekoracenja,
-        "bez_plana_broj": len(bez_plana),
-        "bez_plana_iznos": round(sum(r["isplaceno"] for r in bez_plana), 2),
-        "bez_plana": bez_plana,
     }
 
 
@@ -202,8 +191,7 @@ def main() -> None:
         godine[godina] = blok
         b = blok
         print(f"{godina}: plan {b['plan_ukupno']:,.0f} € | isplaćeno {b['isplaceno_ukupno']:,.0f} € | "
-              f"prekoračenja {b['prekoracenja_broj']} ({b['prekoracenja_iznos']:,.0f} €) | "
-              f"bez plana {b['bez_plana_broj']} ({b['bez_plana_iznos']:,.0f} €)")
+              f"prekoračenja {b['prekoracenja_broj']} ({b['prekoracenja_iznos']:,.0f} €)")
 
     izlaz = {
         "godine": godine,

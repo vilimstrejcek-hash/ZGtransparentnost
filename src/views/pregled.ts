@@ -2,6 +2,10 @@ import type { Podaci } from "../data";
 import { broj, escapeHtml, eur, eurKratko, iznosBezValute, postotak } from "../format";
 import { rasporedi, type Plocica } from "../treemap";
 import { bojaPoIndeksu, godineOsHtml, poveziGodine } from "../ui";
+
+// Objašnjenje opsega: isplate s računa Grada nisu cijeli proračun.
+const OPSEG_VEZA =
+  "https://github.com/vilimstrejcek-hash/ZGtransparentnost/blob/main/docs/usporedba-s-izvrsenjem.md";
 const SIRINA = 1100;
 const VISINA = 400;
 
@@ -119,6 +123,13 @@ export function prikaziPregled(cilj: HTMLElement, podaci: Podaci): void {
             <p class="glava__oznaka">Grad Zagreb je u <span id="oznaka-godine"></span> u gradske usluge uložio</p>
             <p class="glava__iznos" id="glava-iznos"></p>
             <p class="glava__pod" id="glava-pod"></p>
+            <p class="glava__opseg">
+              Prikazane su isplate s računa Grada, a ne cijeli proračun. Škole,
+              vrtići i druge ustanove dio rashoda plaćaju sa svojih računa, pa
+              kroz ovaj prikaz ne prolaze —
+              <a href="${OPSEG_VEZA}" target="_blank" rel="noopener noreferrer">oko
+              trećine proračunskih rashoda</a>.
+            </p>
           </div>
           <div class="glava__godine">${godineOsHtml(godine, odabrana, "Sve")}</div>
         </div>
@@ -181,7 +192,9 @@ export function prikaziPregled(cilj: HTMLElement, podaci: Podaci): void {
       stavke.push({
         oznaka: "Najviše se ulaže u",
         vrijednost: najvecaNamjena.naziv,
-        opis: `${eurKratko(najvecaNamjena.ukupno)} · ${postotak(najvecaNamjena.udio)} proračuna`,
+        // Ne "proračuna": udio je računat na prikazanim isplatama, a one nisu
+        // cijeli proračun — vidi objašnjenje opsega u zaglavlju.
+        opis: `${eurKratko(najvecaNamjena.ukupno)} · ${postotak(najvecaNamjena.udio)} isplata`,
         veza: "#/",
       });
     }

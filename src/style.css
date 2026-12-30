@@ -409,6 +409,9 @@ td.razrada { background: var(--podloga); }
   font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
 }
 .glava__pod { margin: 0; color: #c9dcee; font-size: 0.94rem; }
+/* Opseg podataka. #a9c6e2 daje 6,09:1 na tamnoj plavoj — iznad AA praga. */
+.glava__opseg { margin: 10px 0 0; max-width: 46em; color: #a9c6e2; font-size: 0.84rem; line-height: 1.45; }
+.glava__opseg a { color: #d7e6f4; }
 .glava__godine { min-width: 300px; flex: 0 1 420px; }
 .glava .godine-os__crta { background: rgba(255,255,255,0.25); }
 .glava .godine-os__popis button { color: #b8d1e8; }

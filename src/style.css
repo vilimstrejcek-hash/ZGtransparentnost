@@ -545,17 +545,5 @@ th.sortiv--aktivan button { color: var(--plava); }
 th.sortiv button:focus-visible { outline: 2px solid var(--plava); outline-offset: -2px; }
 
 /* --- Plan i izvršenje --- */
-/* Traka omjera. Širina je ograničena na 100 % jer bi stavka na 1400 %
-   inače razvukla sve ostale u ništa; prekoračenje se označava bojom. */
-.omjer { display: block; height: 8px; border-radius: 4px; background: #e6ecf2; overflow: hidden; }
-.omjer__ispuna { display: block; height: 100%; background: var(--plava-srednja); border-radius: 4px; }
-.omjer__ispuna--preko { background: var(--naglasak, #c2410c); }
 /* #a8390b daje izmjerenih 6,45:1 na bijeloj — iznad AA praga. */
 .iznad-plana { color: #a8390b; font-weight: 600; }
-.upozorenje {
-  margin: 0 0 20px; padding: 10px 14px; max-width: 70em;
-  border-left: 3px solid var(--plava-srednja); background: #f1f5f9;
-  font-size: 0.88rem; line-height: 1.5; color: #334155;
-}
-.napomene { margin: 0; padding-left: 20px; max-width: 70em; color: #475569; font-size: 0.9rem; }
-.napomene li { margin-bottom: 8px; line-height: 1.5; }

@@ -1,5 +1,5 @@
 import type { Podaci } from "../data";
-import { broj, escapeHtml, eur, eurKratko, postotak } from "../format";
+import { broj, escapeHtml, eur, eurKratko } from "../format";
 import {
   csvIznos, poveziSortiranje, preuzmiCsv, pretraziRedke, sortirajRedke,
   zaglavljeTabliceHtml, type Poredak, type Stupac,
@@ -7,21 +7,18 @@ import {
 import type { Prekoracenje } from "../types";
 
 const KORAK = 50;
-/** Popis bez plana služi kao ilustracija, cijeli je u plan.json. */
-const BEZ_PLANA_PRIKAZ = 25;
 
 /**
- * Omjer se crta trakom do 100 %, a preko toga posebnom bojom. Bez gornje
- * granice bi stavka na 1400 % razvukla sve ostale u ništa.
+ * Prikazuje se samo ono što je usporedivo.
+ *
+ * Plan je konsolidiran i obuhvaća ustanove, a isplate su samo s gradskog
+ * računa, pa omjer ukupnog plana i ukupnih isplata ne znači ništa — kao ni
+ * omjer po vrsti rashoda. Zato ih ovdje nema.
+ *
+ * Prekoračenje je usporedivo: ako isplate s gradskog računa same premaše
+ * planiranu stavku, premašile su je. To što ne vidimo i potrošnju ustanova
+ * čini brojku manjom nego što jest, nikad većom.
  */
-function trakaHtml(omjer: number): string {
-  const sirina = Math.min(omjer, 100);
-  const preko = omjer > 100;
-  return `<span class="omjer" role="presentation">
-    <span class="omjer__ispuna${preko ? " omjer__ispuna--preko" : ""}" style="width:${sirina.toFixed(1)}%"></span>
-  </span>`;
-}
-
 export function prikaziPlan(cilj: HTMLElement, podaci: Podaci): void {
   const { plan } = podaci;
   const godine = Object.keys(plan.godine).sort();
@@ -43,7 +40,7 @@ export function prikaziPlan(cilj: HTMLElement, podaci: Podaci): void {
     <div class="omotac">
       <div class="zaglavlje-stranice">
         <h1 class="naslov-stranice">Plan i izvršenje</h1>
-        <p class="datum-podataka">Koliko je od planiranog stvarno plaćeno s gradskog računa</p>
+        <p class="datum-podataka">Stavke na kojima su isplate premašile planirano</p>
       </div>
 
       <div class="prekidaci" id="izbor-godine" role="group" aria-label="Odabir godine"
@@ -53,27 +50,6 @@ export function prikaziPlan(cilj: HTMLElement, podaci: Podaci): void {
       </div>
 
       <div class="brojke" id="brojke"></div>
-
-      <p class="upozorenje" id="opseg"></p>
-
-      <section class="odjeljak">
-        <div class="odjeljak__zaglavlje">
-          <h2>Po vrsti rashoda</h2>
-          <span class="sitno">Trideset najvećih stavki plana</span>
-        </div>
-        <div class="tablica-okvir">
-          <table>
-            <thead><tr>
-              <th>Vrsta rashoda</th>
-              <th class="broj">Plan</th>
-              <th class="broj">Isplaćeno</th>
-              <th class="broj">Omjer</th>
-              <th style="width:22%"></th>
-            </tr></thead>
-            <tbody id="ekonomska"></tbody>
-          </table>
-        </div>
-      </section>
 
       <section class="odjeljak">
         <div class="odjeljak__zaglavlje">
@@ -97,18 +73,9 @@ export function prikaziPlan(cilj: HTMLElement, podaci: Podaci): void {
       </section>
 
       <section class="odjeljak" id="bez-plana"></section>
-
-      <section class="odjeljak">
-        <h2>Kako čitati ove brojke</h2>
-        <ul class="napomene">
-          ${plan.napomene.map((n) => `<li>${escapeHtml(n)}</li>`).join("")}
-        </ul>
-      </section>
     </div>`;
 
   const brojke = cilj.querySelector<HTMLElement>("#brojke")!;
-  const opseg = cilj.querySelector<HTMLElement>("#opseg")!;
-  const ekonomska = cilj.querySelector<HTMLElement>("#ekonomska")!;
   const tijelo = cilj.querySelector<HTMLElement>("#tablica")!;
   const zaglavlje = cilj.querySelector<HTMLElement>("#zaglavlje")!;
   const sazetak = cilj.querySelector<HTMLElement>("#sazetak")!;
@@ -157,39 +124,25 @@ export function prikaziPlan(cilj: HTMLElement, podaci: Podaci): void {
     const g = zaGodinu();
     if (!g) {
       brojke.innerHTML = "";
-      opseg.textContent = "Za odabranu godinu nema plana.";
       return;
     }
 
     brojke.innerHTML = `
       <div class="brojka">
-        <p class="brojka__oznaka">Plan rashoda</p>
-        <div class="brojka__vrijednost">${escapeHtml(eurKratko(g.plan_ukupno))}</div>
-        <p class="brojka__dodatak">uključuje škole, vrtiće i ustanove</p>
-      </div>
-      <div class="brojka">
-        <p class="brojka__oznaka">Isplaćeno s gradskog računa</p>
-        <div class="brojka__vrijednost">${escapeHtml(eurKratko(g.isplaceno_ukupno))}</div>
+        <p class="brojka__oznaka">Stavki iznad plana</p>
+        <div class="brojka__vrijednost">${escapeHtml(broj(g.prekoracenja_broj))}</div>
         <p class="brojka__dodatak">${escapeHtml(odabrana)}.</p>
       </div>
       <div class="brojka">
-        <p class="brojka__oznaka">Omjer</p>
-        <div class="brojka__vrijednost">${escapeHtml(g.udio_isplacenog === null ? "—" : postotak(g.udio_isplacenog))}</div>
-        <p class="brojka__dodatak">nije mjera potrošenosti proračuna</p>
+        <p class="brojka__oznaka">Iznad planiranog</p>
+        <div class="brojka__vrijednost">${escapeHtml(eurKratko(g.prekoracenja_iznos))}</div>
+        <p class="brojka__dodatak">zbroj razlika</p>
+      </div>
+      <div class="brojka">
+        <p class="brojka__oznaka">Bez stavke u planu</p>
+        <div class="brojka__vrijednost">${escapeHtml(eurKratko(g.bez_plana_iznos))}</div>
+        <p class="brojka__dodatak">${escapeHtml(broj(g.bez_plana_broj))} stavki</p>
       </div>`;
-
-    opseg.textContent =
-      "Plan obuhvaća i ustanove, a isplate samo gradski račun, pa omjer ispod 100 % " +
-      "ne znači da sredstva nisu potrošena. Usporedive su stavke međusobno, ne ukupni iznos.";
-
-    ekonomska.innerHTML = g.po_ekonomskoj.map((e) => `<tr>
-      <td><span class="oznaka-sifra">${escapeHtml(e.sifra)}</span>${escapeHtml(e.naziv)}</td>
-      <td class="broj">${escapeHtml(eur(e.plan))}</td>
-      <td class="broj">${escapeHtml(eur(e.isplaceno))}</td>
-      <td class="broj${e.omjer !== null && e.omjer > 100 ? " iznad-plana" : ""}">${
-        escapeHtml(e.omjer === null ? "—" : postotak(e.omjer))}</td>
-      <td>${e.omjer === null ? "" : trakaHtml(e.omjer)}</td>
-    </tr>`).join("");
 
     sazetakPreko.textContent =
       `${broj(g.prekoracenja_broj)} stavki · ${eurKratko(g.prekoracenja_iznos)} iznad plana`;
@@ -225,15 +178,12 @@ export function prikaziPlan(cilj: HTMLElement, podaci: Podaci): void {
     bezPlana.innerHTML = g.bez_plana_broj
       ? `<div class="odjeljak__zaglavlje">
            <h2>Isplate bez stavke u planu</h2>
-           <span class="sitno">${escapeHtml(broj(g.bez_plana_broj))} stavki · ${escapeHtml(eurKratko(g.bez_plana_iznos))}${
-             g.bez_plana.length > BEZ_PLANA_PRIKAZ ? ` · prikazano najvećih ${BEZ_PLANA_PRIKAZ}` : ""}</span>
+           <span class="sitno">${escapeHtml(broj(g.bez_plana_broj))} stavki · ${escapeHtml(eurKratko(g.bez_plana_iznos))}</span>
          </div>
-         <p class="uvod">Kombinacije programa i vrste rashoda kojih u objavljenom planu nema.
-           Najčešći razlog su izmjene proračuna tijekom godine.</p>
          <div class="tablica-okvir">
            <table>
              <thead><tr><th>Program</th><th>Vrsta rashoda</th><th class="broj">Isplaćeno</th></tr></thead>
-             <tbody>${g.bez_plana.slice(0, BEZ_PLANA_PRIKAZ).map((b) => `<tr>
+             <tbody>${g.bez_plana.map((b) => `<tr>
                <td class="sitno">${escapeHtml(b.program_sifra)}</td>
                <td class="sitno">${escapeHtml(b.ekonomska_sifra)}</td>
                <td class="broj">${escapeHtml(eur(b.isplaceno))}</td>

@@ -6,7 +6,7 @@ import { datum, datumVrijeme, escapeHtml } from "./format";
 const glavno = document.querySelector<HTMLElement>("#glavno")!;
 const REPO = "https://github.com/vilimstrejcek-hash/ZGtransparentnost";
 
-type Prikaz = "pregled" | "isplate" | "karta" | "primatelji" | "profil";
+type Prikaz = "pregled" | "isplate" | "karta" | "plan" | "primatelji" | "profil";
 
 interface Ruta {
   prikaz: Prikaz;
@@ -23,6 +23,7 @@ function procitajRutu(): Ruta {
   if (prvi === "primatelj" && drugi) return { prikaz: "profil", oib: decodeURIComponent(drugi) };
   if (prvi === "isplate") return { prikaz: "isplate", parametri };
   if (prvi === "karta") return { prikaz: "karta" };
+  if (prvi === "plan") return { prikaz: "plan" };
   if (prvi === "primatelji") return { prikaz: "primatelji", upit: q };
   return { prikaz: "pregled" };
 }
@@ -119,6 +120,11 @@ async function usmjeri(): Promise<void> {
       case "karta": {
         const { prikaziCetvrti } = await import("./views/cetvrti");
         prikaziCetvrti(glavno, podaci);
+        break;
+      }
+      case "plan": {
+        const { prikaziPlan } = await import("./views/plan");
+        prikaziPlan(glavno, podaci);
         break;
       }
       case "primatelji": {

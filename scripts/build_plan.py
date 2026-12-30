@@ -55,6 +55,11 @@ def ucitaj_plan(putanja: Path) -> tuple[dict, dict] | None:
 # Dnevni se zapis čita jednom za sve godine; inače bi se tisuću datoteka
 # otvaralo iznova za svaku godinu plana.
 _po_godini: dict[str, dict[tuple[str, str], float]] | None = None
+# Naziv ekonomske klasifikacije kako ga pišu same isplate. Treba kao zamjena
+# za stavke kojih u planu nema, pa im naziv nije odakle uzeti — a to su baš
+# krivo šifrirane stavke poput 9999 i 23111 (vidi
+# docs/nedosljednosti-klasifikacija.md). Bez ovoga izlaze bez imena.
+_naziv_iz_isplata: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
 
 
 def _sve_isplate() -> dict[str, dict[tuple[str, str], float]]:
@@ -70,9 +75,23 @@ def _sve_isplate() -> dict[str, dict[tuple[str, str], float]]:
         if not iznos:
             continue
         prog = izvor.sifra(r.get("Programska klasifikacija"))
-        ek = izvor.sifra(r.get("Ekonomska klasifikacija"))
+        tekst = (r.get("Ekonomska klasifikacija") or "").strip()
+        ek = izvor.sifra(tekst)
+        ime = tekst[len(ek):].strip()
+        if ime:
+            _naziv_iz_isplata[ek][ime] += 1
         _po_godini[datum[:4]][(prog, ek)] += float(iznos)
     return _po_godini
+
+
+def _zamjenski_naziv(ek: str) -> str:
+    """Najčešći naziv koji same isplate koriste za tu šifru."""
+    _sve_isplate()
+    izbor = _naziv_iz_isplata.get(ek)
+    if not izbor:
+        return ""
+    ime = izbor.most_common(1)[0][0]
+    return ime.capitalize() if ime.isupper() else ime
 
 
 def ucitaj_isplate(godina: str) -> dict[tuple[str, str], float]:
@@ -99,7 +118,7 @@ def za_godinu(godina: str, putanja: Path) -> dict | None:
     po_ekonomskoj = sorted(
         ({
             "sifra": ek,
-            "naziv": naziv_ek.get(ek, ""),
+            "naziv": naziv_ek.get(ek) or _zamjenski_naziv(ek),
             "plan": round(plan_ek.get(ek, 0.0), 2),
             "isplaceno": round(isp_ek.get(ek, 0.0), 2),
             "omjer": round(isp_ek.get(ek, 0.0) / plan_ek[ek] * 100, 1) if plan_ek.get(ek) else None,
@@ -141,10 +160,12 @@ def za_godinu(godina: str, putanja: Path) -> dict | None:
         "po_ekonomskoj": po_ekonomskoj,
         "prekoracenja_broj": len(prekoracenja),
         "prekoracenja_iznos": round(sum(r["razlika"] for r in prekoracenja), 2),
-        "prekoracenja": prekoracenja[:NAJVISE],
+        # Cijeli popis, ne samo najveći: tablica se pretražuje i preuzima kao
+        # CSV, pa bi odrezan popis davao nepotpun izvoz.
+        "prekoracenja": prekoracenja,
         "bez_plana_broj": len(bez_plana),
         "bez_plana_iznos": round(sum(r["isplaceno"] for r in bez_plana), 2),
-        "bez_plana": bez_plana[:NAJVISE],
+        "bez_plana": bez_plana,
     }
 
 

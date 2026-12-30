@@ -160,14 +160,6 @@ export interface PoNamjeni {
   izvorStanovnistva: string;
 }
 
-export interface PlanEkonomska {
-  sifra: string;
-  naziv: string;
-  plan: number;
-  isplaceno: number;
-  omjer: number | null;
-}
-
 export interface Prekoracenje {
   program_sifra: string;
   program_naziv: string;
@@ -181,10 +173,10 @@ export interface Prekoracenje {
 }
 
 export interface PlanGodina {
+  /** "rebalans" kad je plan prepisan iz rebalansa, inače "izvorni plan". */
+  osnova: string;
   plan_ukupno: number;
   isplaceno_ukupno: number;
-  udio_isplacenog: number | null;
-  po_ekonomskoj: PlanEkonomska[];
   prekoracenja_broj: number;
   prekoracenja_iznos: number;
   prekoracenja: Prekoracenje[];

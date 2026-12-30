@@ -2,9 +2,14 @@
 """Usporedba proračunskog plana sa stvarnim isplatama s gradskog računa.
 
 Plan dolazi s data.zagreb.hr (konsolidirani plan rashoda), isplate iz
-predmemorija API-ja. Spaja se po programskoj klasifikaciji (oznaka aktivnosti/
-projekta) i ekonomskoj klasifikaciji (oznaka odjeljka) — te su šifre u oba
-izvora identične.
+predmemorija API-ja.
+
+Portal objavljuje samo izvorni plan, a Grad ga tijekom godine mijenja
+rebalansom koji izlazi isključivo u PDF-u. Kad za godinu postoji
+rebalans_<godina>.pdf, uspoređuje se s planom nakon rebalansa (vidi
+scripts/rebalans.py). Rebalans daje ekonomsku klasifikaciju samo na dvije
+znamenke, pa se tada i isplate grupiraju na tu razinu. Bez rebalansa se
+uspoređuje s izvornim planom na četiri znamenke.
 
     .venv/bin/python scripts/build_plan.py
 """
@@ -18,12 +23,12 @@ import pandas as pd
 
 import granica
 import izvor
+import rebalans
 
 ROOT = Path(__file__).resolve().parent.parent
 PLANOVI = ROOT / "Data za prototip" / "proracun"
 IZLAZ = ROOT / "public" / "data" / "plan.json"
 
-NAJVISE = 30
 PRAG_BEZ_PLANA = 100_000.0
 
 
@@ -111,39 +116,44 @@ def ucitaj_isplate(godina: str) -> dict[tuple[str, str], float]:
     return _sve_isplate().get(godina, {})
 
 
-def za_godinu(godina: str, putanja: Path) -> dict | None:
-    ucitano = ucitaj_plan(putanja)
-    if ucitano is None:
+def _po_rebalansu(godina: str, put: Path) -> tuple[dict, dict, dict] | None:
+    """Plan nakon rebalansa, s isplatama svedenima na istu razinu."""
+    if not put.exists():
         return None
-    plan, nazivi = ucitano
-    isplate = ucitaj_isplate(godina)
+    r = rebalans.ucitaj(put)
+    plan = r["novi"]
+    isplate: dict[tuple[str, str], float] = collections.defaultdict(float)
+    for (prog, ek), v in ucitaj_isplate(godina).items():
+        # Aktivnost u planu nosi i šifru programa (A011101A110101); rebalans
+        # piše samo aktivnost (A110101). Ekonomska ide na dvije znamenke.
+        isplate[(prog[-7:], ek[:2])] += v
+    nazivi = {
+        k: (r["naziv_aktivnosti"].get(k[0], ""),
+            r["naziv_skupine"].get(k[1], ""),
+            r["razdjel"].get(k[0], ""))
+        for k in plan
+    }
+    return plan, dict(isplate), nazivi
 
-    # Po ekonomskoj klasifikaciji — grublje, ali gotovo potpuno poklapanje.
-    plan_ek: dict[str, float] = collections.defaultdict(float)
-    isp_ek: dict[str, float] = collections.defaultdict(float)
-    naziv_ek: dict[str, str] = {}
-    for (prog, ek), v in plan.items():
-        plan_ek[ek] += v
-        naziv_ek.setdefault(ek, nazivi[(prog, ek)][1])
-    for (prog, ek), v in isplate.items():
-        isp_ek[ek] += v
 
-    po_ekonomskoj = sorted(
-        ({
-            "sifra": ek,
-            "naziv": naziv_ek.get(ek) or _zamjenski_naziv(ek),
-            "plan": round(plan_ek.get(ek, 0.0), 2),
-            "isplaceno": round(isp_ek.get(ek, 0.0), 2),
-            "omjer": round(isp_ek.get(ek, 0.0) / plan_ek[ek] * 100, 1) if plan_ek.get(ek) else None,
-        } for ek in set(plan_ek) | set(isp_ek)),
-        key=lambda r: -max(r["plan"], r["isplaceno"]),
-    )[:NAJVISE]
+def za_godinu(godina: str, putanja: Path) -> dict | None:
+    po_reb = _po_rebalansu(godina, PLANOVI / f"rebalans_{godina}.pdf")
+    if po_reb is not None:
+        plan, isplate, nazivi = po_reb
+        osnova = "rebalans"
+    else:
+        ucitano = ucitaj_plan(putanja)
+        if ucitano is None:
+            return None
+        plan, nazivi = ucitano
+        isplate = ucitaj_isplate(godina)
+        osnova = "izvorni plan"
 
-    # Isplaćeno više nego što je planirano — najjasniji signal.
+    # Isplaćeno više nego što je planirano.
     prekoracenja = []
     for k in set(isplate) & set(plan):
         if plan[k] > 0 and isplate[k] > plan[k]:
-            np_, ne, nr = nazivi[k]
+            np_, ne, nr = nazivi.get(k, ("", "", ""))
             prekoracenja.append({
                 "program_sifra": k[0], "program_naziv": np_,
                 "ekonomska_sifra": k[1], "ekonomska_naziv": ne, "razdjel": nr,
@@ -164,13 +174,10 @@ def za_godinu(godina: str, putanja: Path) -> dict | None:
             })
     bez_plana.sort(key=lambda r: -r["isplaceno"])
 
-    plan_ukupno = sum(plan.values())
-    isp_ukupno = sum(isplate.values())
     return {
-        "plan_ukupno": round(plan_ukupno, 2),
-        "isplaceno_ukupno": round(isp_ukupno, 2),
-        "udio_isplacenog": round(isp_ukupno / plan_ukupno * 100, 1) if plan_ukupno else None,
-        "po_ekonomskoj": po_ekonomskoj,
+        "osnova": osnova,
+        "plan_ukupno": round(sum(plan.values()), 2),
+        "isplaceno_ukupno": round(sum(isplate.values()), 2),
         "prekoracenja_broj": len(prekoracenja),
         "prekoracenja_iznos": round(sum(r["razlika"] for r in prekoracenja), 2),
         # Cijeli popis, ne samo najveći: tablica se pretražuje i preuzima kao
@@ -201,13 +208,13 @@ def main() -> None:
     izlaz = {
         "godine": godine,
         "napomene": [
-            "Plan je konsolidirani plan rashoda koji Grad objavljuje na data.zagreb.hr i "
-            "uključuje i proračunske korisnike (škole, vrtiće, ustanove).",
-            "Isplate su samo one izvršene s gradskog računa. Ustanove dio svojih rashoda "
-            "plaćaju sa svojih računa, pa niži omjer isplaćenog ne znači da sredstva nisu "
-            "potrošena — znači da nisu prošla kroz gradski račun.",
-            "Prekoračenja i isplate bez stavke u planu uspoređuju se s objavljenim planom; "
-            "izmjene i dopune proračuna tijekom godine mogu objasniti dio odstupanja.",
+            "Plan je onaj nakon rebalansa, prepisan iz posebnog dijela odluke o "
+            "izmjenama i dopunama proračuna; portal otvorenih podataka objavljuje samo "
+            "izvorni plan.",
+            "Rebalans daje ekonomsku klasifikaciju na dvije znamenke, pa se usporedba "
+            "radi na toj razini, zbrojeno preko svih izvora financiranja. Prekoračenje "
+            "unutar skupine koje se poništava s uštedom na drugom izvoru tako se ne "
+            "prikazuje.",
         ],
     }
     IZLAZ.parent.mkdir(parents=True, exist_ok=True)

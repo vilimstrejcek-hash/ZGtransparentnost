@@ -72,22 +72,52 @@ Razlika: +27.186.130 €
 a ne unutar trećine. Najuvjerljiviji je razred 5 u 2025.: službeno
 67.707.923,02 €, naših 67.689.933,76 €, razlika 17.989,26 € na 67 milijuna.
 
-**Pokrivenost raste kroz vrijeme:** 85,6 % → 94,4 % → 103,2 %. To je dosljedan
-smjer kroz tri razdoblja i teško ga je objasniti slučajem.
+### Filtriranje na razrede 3–5 podcjenjuje naše iznose
 
-**Prekoračenje u 2026. je očekivano.** Mi mjerimo plaćanja, izvještaj mjeri
-rashode po obračunskom načelu. Obveza nastala u lipnju a plaćena u srpnju ulazi
-u njihovo polugodište, ne u naše. Razlika od 3,2 % u tim je granicama uobičajena
-i nije znak greške ni kod nas ni kod njih.
+Gornje tablice uspoređuju samo naše razrede 3, 4 i 5, jer su to rashodovni
+razredi. Naknadna provjera (`docs/nedosljednosti-klasifikacija.md`) pokazala je
+da među isplatama ima 256,7 milijuna € upisanih pod bilančnim razredima 1, 2 i
+9 — ali da je to **stvarna potrošnja upisana pod krivom šifrom**, a ne
+bilančno pomicanje. Primjer: `23111 Obveze za zaposlene` isplaćuje se vrtićima
+mjesečno kroz tri godine, kao dio iste isplate u kojoj su i plaće pod `3111`.
+Provjereno je i da se ne radi o dvostrukom brojanju: pozicije dijele iznos
+isplate, ne umnožavaju ga.
 
-**Manjak u 2024. nije objašnjen.** Provjerili smo pretpostavku da su rani
-mjeseci nepotpuni — nisu: 2024. po mjesecima ide u rasponu 81–115 % prosjeka, s
-uobičajenim prosinačkim vrhom. Manjak od 263 milijuna je raspršen kroz godinu.
-Dio otpada na obračunsko načelo, ali ne cijeli. Ovo je pitanje za Grad.
+Zato uz filtrirane treba gledati i nefiltrirane iznose:
 
-**Odstupanje razreda 4 u 2025. (78,7 %) traži objašnjenje.** U 2024. je isti
-razred na 90,1 %, pa pad nije sustavan. Vrijedi provjeriti radi li se o
-kapitalnim projektima plaćenim izvan računa Grada.
+| Razdoblje | Službeno | Razredi 3–5 | | Sve stavke | |
+|---|---:|---:|---:|---:|---:|
+| 2024. | 1.828.142.363 | 1.565.388.664 | 85,6 % | 1.637.425.377 | 89,6 % |
+| 2025. | 1.848.236.755 | 1.744.664.673 | 94,4 % | 1.835.815.705 | **99,3 %** |
+| H1 2026. | 848.502.787 | 875.688.917 | 103,2 % | 919.715.062 | 108,4 % |
+
+**2025. se poklapa gotovo točno** kad se uzmu sve stavke — 99,3 %, odnosno
+12,4 milijuna razlike na 1,85 milijardi. To je jak dokaz da je osnova dobra i
+da su bilančno označene stavke doista rashodi preko računa proračuna.
+
+**Ali nijedna osnova ne odgovara dosljedno kroz sve tri godine.** Uključivanje
+svih stavki popravlja 2025., a pogoršava 2026. Zato se postoci iz ovog
+dokumenta ne smiju uzimati kao mjera točnosti naših podataka — oni mjere
+koliko se dvije različito vođene evidencije poklapaju.
+
+### Što ostaje nejasno
+
+**Manjak u 2024.** Čak i sa svim stavkama nedostaje 191 milijun (10,4 %).
+Provjerili smo pretpostavku da su rani mjeseci nepotpuni — nisu: 2024. po
+mjesecima ide u rasponu 81–115 % prosjeka, s uobičajenim prosinačkim vrhom.
+Manjak je raspršen kroz godinu. Dio otpada na obračunsko načelo, ali teško
+cijeli. Ovo je pitanje za Grad.
+
+**Prekoračenje u 2026.** Mi mjerimo plaćanja, izvještaj mjeri rashode po
+obračunskom načelu, pa je neko prekoračenje očekivano: obveza nastala u lipnju
+a plaćena u srpnju ulazi u njihovo polugodište, ne u naše. Na 3,2 % to je
+uobičajeno; na 8,4 % je previše da bi se time objasnilo. Treba provjeriti i je
+li službena brojka za H1 2026. iz usvojenog ili predloženog izvještaja.
+
+**Odstupanje razreda 4 u 2025. (78,7 %).** U 2024. je isti razred na 90,1 %, pa
+pad nije sustavan. Dio razlike vjerojatno otpada na stavke pogrešno upisane pod
+bilančnim šiframa. Vrijedi provjeriti i radi li se o kapitalnim projektima
+plaćenim izvan računa Grada.
 
 ## 4. Nalazi o objavi podataka
 

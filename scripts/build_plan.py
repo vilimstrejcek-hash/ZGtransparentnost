@@ -27,16 +27,29 @@ NAJVISE = 30
 PRAG_BEZ_PLANA = 100_000.0
 
 
-# Grad je 2024. objavljivao plan u drugoj shemi (stupci "Plan 2024." i sl.);
-# obrađuju se samo datoteke s aktualnim nazivima stupaca.
+# Grad je 2024. objavljivao plan u drugoj shemi (stupci "Plan 2024." i sl.,
+# bez programske klasifikacije); obrađuju se samo datoteke koje imaju program.
 OBVEZNI_STUPCI = ["OznakaAktivnostiProjekta", "OznakaOdjeljka", "Plan"]
+
+
+def _iznos(s: str) -> float:
+    """Plan za 2025. piše "2715000", a usvojeni za 2026. "4165000,00"."""
+    s = (s or "").strip().replace("\u00a0", "").replace(" ", "").replace("€", "")
+    if not s:
+        return 0.0
+    if "," in s:
+        s = s.replace(".", "").replace(",", ".")
+    try:
+        return float(s)
+    except ValueError:
+        return 0.0
 
 
 def ucitaj_plan(putanja: Path) -> tuple[dict, dict] | None:
     t = pd.read_csv(putanja, sep=";", encoding="utf-8-sig", dtype=str)
     if any(c not in t.columns for c in OBVEZNI_STUPCI):
         return None
-    t["Plan"] = pd.to_numeric(t["Plan"], errors="coerce").fillna(0)
+    t["Plan"] = t["Plan"].fillna("").astype(str).map(_iznos)
     for c in ["OznakaAktivnostiProjekta", "OznakaOdjeljka",
               "NazivAktivnostiProjekta", "NazivOdjeljka", "NazivRazdjela"]:
         t[c] = t[c].fillna("").astype(str).str.strip()

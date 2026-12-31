@@ -103,18 +103,13 @@ def main() -> None:
                     "oib", "iznos_eur", "broj_isplata"], redci)
     skupovi.append(("ustanove", "Gradske ustanove s koordinatama i pripisanim isplatama", len(redci), v))
 
-    # 7. Plan i izvršenje
-    plan = ucitaj("plan")
-    redci = []
-    for g, b in plan["godine"].items():
-        for r in b["po_ekonomskoj"]:
-            redci.append([g, r["sifra"], r["naziv"], f"{r['plan']:.2f}", f"{r['isplaceno']:.2f}",
-                          f"{r['omjer']:.1f}" if r["omjer"] is not None else ""])
-    v = zapisi_csv("plan_i_izvrsenje",
-                   ["godina", "sifra", "naziv", "plan_eur", "isplaceno_eur", "omjer_posto"], redci)
-    skupovi.append(("plan_i_izvrsenje", "Plan rashoda i isplate s gradskog računa", len(redci), v))
+    # Skup "plan i izvršenje" po ekonomskoj klasifikaciji maknut je zajedno s
+    # prikazom: plan je konsolidiran, a isplate su samo s gradskog računa, pa
+    # taj omjer ne znači ništa. Ostaje skup prekoračenja, koji je usporediv.
 
-    # 8. Prekoračenja plana
+    plan = ucitaj("plan")
+
+    # 7. Prekoračenja plana
     redci = []
     for g, b in plan["godine"].items():
         for r in b["prekoracenja"]:
@@ -126,7 +121,7 @@ def main() -> None:
                     "naziv_ekonomske", "plan_eur", "isplaceno_eur", "razlika_eur", "omjer_posto"], redci)
     skupovi.append(("iznad_plana", "Stavke isplaćene iznad objavljenog plana", len(redci), v))
 
-    # 9. Mjesečni tijek
+    # 8. Mjesečni tijek
     summary = ucitaj("summary")
     redci = [[m["mjesec"], f"{m['ukupno']:.2f}", m["broj_isplata"], m["broj_dana"]]
              for m in summary["po_mjesecu"]]

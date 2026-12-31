@@ -2,11 +2,11 @@
  "naslov": "Transparentnost+ — obrađeni otvoreni podaci",
  "licenca": "CC BY 4.0",
  "pripisivanje": "Transparentnost+ (STRX), obrada javnih podataka Grada Zagreba, CC BY 4.0",
- "datum_obrade": "2026-12-30",
- "pripremljeno": "2026-12-30",
+ "datum_obrade": "2026-12-31",
+ "pripremljeno": "2026-12-31",
  "razdoblje": {
   "od": "2024-01-02",
-  "do": "2026-12-28"
+  "do": "2026-12-29"
  },
  "skupovi": [
   {
@@ -28,14 +28,14 @@
    "opis": "Isplate po vrsti rashoda (ekonomska klasifikacija)",
    "redaka": 393,
    "csv": "data/preuzimanje/isplate_po_ekonomskoj.csv",
-   "bajtova": 28907
+   "bajtova": 28910
   },
   {
    "ime": "primatelji",
    "opis": "Svi primatelji po godini",
-   "redaka": 13838,
+   "redaka": 13872,
    "csv": "data/preuzimanje/primatelji.csv",
-   "bajtova": 846183
+   "bajtova": 848116
   },
   {
    "ime": "gradske_cetvrti",
@@ -52,18 +52,11 @@
    "bajtova": 52428
   },
   {
-   "ime": "plan_i_izvrsenje",
-   "opis": "Plan rashoda i isplate s gradskog računa",
-   "redaka": 60,
-   "csv": "data/preuzimanje/plan_i_izvrsenje.csv",
-   "bajtova": 4492
-  },
-  {
    "ime": "iznad_plana",
    "opis": "Stavke isplaćene iznad objavljenog plana",
-   "redaka": 60,
+   "redaka": 82,
    "csv": "data/preuzimanje/iznad_plana.csv",
-   "bajtova": 7942
+   "bajtova": 10574
   },
   {
    "ime": "po_mjesecu",

@@ -100,8 +100,10 @@ poslužitelja. Time ti poslužitelji saznaju vašu IP adresu:
 
 | Usluga | Što dohvaća | Kad |
 |---|---|---|
-| Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`) | pisma Roboto i Roboto Slab | na svakoj stranici |
 | OpenStreetMap (`tile.openstreetmap.org`) | slike karte | samo na prikazu karte |
+
+Pisma poslužujemo s vlastite domene upravo zato da vaša IP adresa ne odlazi
+Googleu. To je jedina treća strana koja ostaje.
 
 Ne šaljemo im ništa o vama osim onoga što preglednik sam pošalje pri dohvatu
 (IP adresa, vrsta preglednika, adresa stranice s koje dolazi zahtjev).
@@ -123,11 +125,9 @@ izmjene stoji na vrhu.
 
 ## Napomene uz nacrt (ne ide na stranicu)
 
-**Google Fonts je jedina izbježiva izloženost.** Pisma se učitavaju s
-Googleovih poslužitelja, čime IP adresa svakog posjetitelja odlazi društvu
-izvan EU. Njemački sudovi su takvo ugrađivanje već ocjenjivali kao problem.
-Rješenje je jednostavno i besplatno: poslužiti Roboto i Roboto Slab s vlastite
-domene. Time ovaj redak iz tablice u točki 4. nestaje u cijelosti.
+**Google Fonts je uklonjen 1. 1. 2027.** Pisma se sada poslužuju s vlastite
+domene, pa prijenosa IP adrese Googleu više nema. Provjereno u pregledniku:
+nula zahtjeva prema `googleapis.com` i `gstatic.com`.
 
 **OpenStreetMap je teže izbjeći**, jer su pločice karte sama svrha prikaza.
 Zaklada iza OSM‑a je europska, a prijenos je nužan za funkciju, pa ga je

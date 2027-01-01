@@ -1,0 +1,24 @@
+{
+  // Relej za dohvat s gradskog API-ja.
+  //
+  // Zašto postoji: API platforme Otvoreno odbija sjevernoameričke adrese s
+  // HTTP 403 (provjereno 1. 1. 2027.: Chicago i San Jose odbijeni, Amsterdam,
+  // Bukurešt, Singapur i Zagreb prolaze). GitHubovi poslužitelji su u Americi,
+  // pa osvježavanje odande ne radi izravno.
+  //
+  // Relej ne obrađuje podatke — samo proslijedi zahtjev iz Europe. Sav posao
+  // ostaje u GitHub Actionsu. Europska lokacija nije slučajna: zahtjev ide kroz
+  // Durable Object zakucan na "eeur", jer se Worker inače vrti blizu
+  // pozivatelja, dakle u Americi.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "transparentnost-relej",
+  "main": "index.js",
+  "compatibility_date": "2026-09-07",
+  "observability": { "enabled": true },
+  "durable_objects": {
+    "bindings": [{ "name": "SIDRO", "class_name": "Sidro" }]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Sidro"] }
+  ]
+}

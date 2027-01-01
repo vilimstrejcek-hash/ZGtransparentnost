@@ -57,6 +57,12 @@ TENANT_ZAGLAVLJE = "LC-Tenant"
 TENANT = "grad-zagreb"
 KORISNIK = "Transparentnost+/1.0 (otvoreni podaci Grada Zagreba)"
 
+# Kad je zadan RELEJ, zahtjevi idu kroz Cloudflare Worker u Europi umjesto
+# izravno (vidi relej/). Izvor odbija sjevernoameričke adrese s HTTP 403, pa
+# GitHub Actions bez releja ne prolazi. Prazno = izravno, kao i dosad.
+RELEJ = os.environ.get("RELEJ", "").strip()
+RELEJ_KLJUC = os.environ.get("RELEJ_KLJUC", "").strip()
+
 PRVI_DAN = datetime.date(2024, 1, 1)   # Naputak NN 59/2023, prva objava za 1/2024
 PAUZA = 0.8            # sekundi između zahtjeva; kraće vodi na HTTP 403 po IP-u
 POKUSAJA = 3
@@ -100,13 +106,24 @@ class Odbijeno(SystemExit):
     """Poslužitelj uporno odbija zahtjeve."""
 
 
+def _odrediste(prihvat: str) -> tuple[str, dict]:
+    """Poslužitelj i zaglavlja — izravno ili kroz relej. Tenant kroz relej ne
+    ide jer ga relej sam postavlja."""
+    zaglavlja = {"Accept": prihvat, "User-Agent": KORISNIK}
+    if RELEJ:
+        zaglavlja["X-Relej-Kljuc"] = RELEJ_KLJUC
+        return RELEJ, zaglavlja
+    zaglavlja[TENANT_ZAGLAVLJE] = TENANT
+    return POSLUZITELJ, zaglavlja
+
+
 def _zovi(parametri: dict, prihvat: str) -> tuple[int, bytes]:
     """Jedan zahtjev na API, uz ponavljanje i čekanje na ograničenje po IP-u."""
     upit = urllib.parse.urlencode(parametri)
-    zaglavlja = {TENANT_ZAGLAVLJE: TENANT, "Accept": prihvat, "User-Agent": KORISNIK}
+    domacin, zaglavlja = _odrediste(prihvat)
     zadnja: Exception | None = None
     for pokusaj in range(POKUSAJA):
-        veza = http.client.HTTPSConnection(POSLUZITELJ, timeout=120)
+        veza = http.client.HTTPSConnection(domacin, timeout=120)
         try:
             veza.request("GET", f"{PUTANJA}?{upit}", headers=zaglavlja)
             odg = veza.getresponse()
@@ -493,11 +510,10 @@ def spremi_potvrde(potvrde: dict) -> None:
 
 def sinkronizacija() -> str | None:
     """Vrijeme zadnje sinkronizacije na izvoru — jedan jeftin zahtjev."""
-    veza = http.client.HTTPSConnection(POSLUZITELJ, timeout=30)
+    domacin, zaglavlja = _odrediste("application/json")
+    veza = http.client.HTTPSConnection(domacin, timeout=30)
     try:
-        veza.request("GET", "/itransparentnost/sync-info",
-                     headers={TENANT_ZAGLAVLJE: TENANT, "Accept": "application/json",
-                              "User-Agent": KORISNIK})
+        veza.request("GET", "/itransparentnost/sync-info", headers=zaglavlja)
         odg = veza.getresponse()
         tijelo = odg.read().decode("utf-8", "replace").strip()
         return json.loads(tijelo) if odg.status == 200 else None

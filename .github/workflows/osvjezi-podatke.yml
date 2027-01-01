@@ -1,18 +1,19 @@
 name: Osvježi podatke
 
-# NE RADI S GITHUBOVIH POSLUŽITELJA. API platforme Otvoreno odbija adrese
-# podatkovnih centara s HTTP 403 — provjereno: isti zahtjev s obične veze prolazi,
-# a s GitHubova poslužitelja ne prolazi ni nakon čekanja od jedanaest minuta.
+# Dohvat ide kroz relej (vidi relej/), jer API platforme Otvoreno odbija
+# sjevernoameričke adrese s HTTP 403, a GitHubovi poslužitelji su ondje.
+# Provjereno 1. 1. 2027.: Chicago i San Jose odbijeni, Amsterdam, Bukurešt,
+# Singapur i Zagreb prolaze. Relej je Cloudflare Worker koji zahtjev proslijedi
+# iz Europe; sav ostali posao ostaje ovdje.
 #
-# Zbog toga je tjedno pokretanje isključeno; posao bi svaki put pao i slao
-# obavijest o grešci. Ostaje ručno pokretanje za slučaj da se to promijeni.
-#
-# Podaci se do tada osvježavaju s obične veze:
-#   .venv/bin/python scripts/dohvati_dane.py --zadnjih 45
-#   .venv/bin/python scripts/build_data.py
-#   .venv/bin/python scripts/build_isplate.py
-#   .venv/bin/python scripts/build_preuzimanje.py
+# Traži dvije tajne u postavkama repozitorija:
+#   RELEJ        — domaćin releja, npr. relej.primjer.hr
+#   RELEJ_KLJUC  — zajednička tajna, ista kao u Workeru
 on:
+  schedule:
+    # 02:00 UTC = 03:00 po našem zimi, 04:00 ljeti. Izvor se sinkronizira
+    # u 00:00 UTC, pa su podaci do tada svježi.
+    - cron: "0 2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -37,16 +38,26 @@ jobs:
       - name: Instaliraj ovisnosti
         run: pip install --quiet pandas openpyxl pyshp pyproj
 
-      # Sirovi zapisi su prevelici za repozitorij (oko 600 MB), pa stoje u
-      # međuspremniku radnog toka. Ključ s datumom osigurava da se svaki tjedan
-      # spremi nova inačica, a restore-keys vraća najsvježiju postojeću.
-      - name: Vrati predmemorij isplata
-        id: predmemorij
+      - name: Provjeri da su tajne postavljene
+        env:
+          RELEJ: ${{ secrets.RELEJ }}
+          RELEJ_KLJUC: ${{ secrets.RELEJ_KLJUC }}
+        run: |
+          if [ -z "$RELEJ" ] || [ -z "$RELEJ_KLJUC" ]; then
+            echo "::error::Nedostaje tajna RELEJ ili RELEJ_KLJUC. Bez releja dohvat s GitHuba vraća HTTP 403."
+            exit 1
+          fi
+
+      # Dnevni zapis je oko 28 MB u gzipanim datotekama po danu. U repozitorij
+      # ne ide (sirovi podaci nikad ne ulaze), pa stoji u međuspremniku.
+      # Ključ s run_id sprema novu inačicu svaki put, restore-keys vraća
+      # najsvježiju postojeću.
+      - name: Vrati dnevni zapis
         uses: actions/cache@v4
         with:
-          path: Data za prototip/api/isplate.jsonl
-          key: isplate-${{ github.run_id }}
-          restore-keys: isplate-
+          path: Data za prototip/api/dani
+          key: dani-${{ github.run_id }}
+          restore-keys: dani-
 
       # Zapamti stanje prije dohvata da se poslije provjeri da nije nazadovalo.
       - name: Zapamti dosadašnji broj isplata
@@ -54,17 +65,11 @@ jobs:
         run: |
           echo "isplata=$(python -c "import json;print(json.load(open('public/data/meta.json'))['broj_isplata'])")" >> "$GITHUB_OUTPUT"
 
-      # Prvi put nema predmemorija, pa se radi potpuni dohvat. Poslije se
-      # dohvaćaju samo zadnji dani, što je brže i manje opterećuje poslužitelj.
       - name: Dohvati isplate
-        run: |
-          if [ -s "Data za prototip/api/isplate.jsonl" ]; then
-            echo "Predmemorij ima $(wc -l < 'Data za prototip/api/isplate.jsonl') zapisa — dohvaćam zadnje dane."
-            python scripts/dohvati_dane.py --zadnjih 45
-          else
-            echo "Nema predmemorija — radim potpuni dohvat."
-            python scripts/fetch_api.py
-          fi
+        env:
+          RELEJ: ${{ secrets.RELEJ }}
+          RELEJ_KLJUC: ${{ secrets.RELEJ_KLJUC }}
+        run: python scripts/dohvat.py --zadnjih 45 --iznova
 
       - name: Izgradi podatke
         run: |
@@ -96,5 +101,5 @@ jobs:
           ZADNJI=$(python -c "import json;print(json.load(open('public/data/meta.json'))['zadnji_datum'])")
           git commit -m "Osvježi podatke do ${ZADNJI}
 
-          Automatski dohvat novih isplate s API-ja platforme Otvoreno."
+          Automatski dohvat novih isplata s API-ja platforme Otvoreno."
           git push

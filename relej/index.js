@@ -56,6 +56,24 @@ export default {
         !kljucOdgovara(zahtjev.headers.get("x-relej-kljuc"), okolina.RELEJ_KLJUC)) {
       return new Response("Not found", { status: 404 });
     }
+    // Pohrana dnevnog zapisa. Dijelovi idu pojedinačno, da Worker nikad ne drži
+    // cijeli zapis u memoriji: "popis" nosi broj dijelova, "dio/<n>" sadržaj.
+    if (u.pathname === "/zapis/popis" || u.pathname.startsWith("/zapis/dio/")) {
+      const kljuc = u.pathname.slice("/zapis/".length);
+      if (zahtjev.method === "PUT") {
+        await okolina.ZAPIS.put(kljuc, zahtjev.body);
+        return new Response("ok\n");
+      }
+      if (zahtjev.method === "GET") {
+        const v = await okolina.ZAPIS.get(kljuc, { type: "stream" });
+        if (!v) return new Response("Nema zapisa", { status: 404 });
+        return new Response(v, {
+          headers: { "content-type": "application/octet-stream" },
+        });
+      }
+      return new Response("Method not allowed", { status: 405 });
+    }
+
     // Relej smije samo prema gradskom API-ju, da ne posluži kao otvoreni proxy.
     if (!u.pathname.startsWith(DOPUSTEN_PREFIKS)) {
       return new Response("Not found", { status: 404 });

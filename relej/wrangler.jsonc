@@ -15,6 +15,14 @@
   "main": "index.js",
   "compatibility_date": "2026-09-07",
   "observability": { "enabled": true },
+  // Povijest dnevnog zapisa. Međuspremnik GitHub Actionsa nije pohrana — istekne
+  // nakon sedam dana nekorištenja i povijest od tri godine bi se morala ponovno
+  // dohvaćati s izvora. KV je trajan. Vrijednost mu je ograničena na 25 MiB, pa
+  // zapis ide u dijelovima; popis dijelova stoji pod kljucem "popis".
+  "kv_namespaces": [
+    { "binding": "ZAPIS", "id": "2cad0238e42a4a11a506af18e4317033" }
+  ],
+
   "durable_objects": {
     "bindings": [{ "name": "SIDRO", "class_name": "Sidro" }]
   },

@@ -48,16 +48,15 @@ jobs:
             exit 1
           fi
 
-      # Dnevni zapis je oko 28 MB u gzipanim datotekama po danu. U repozitorij
-      # ne ide (sirovi podaci nikad ne ulaze), pa stoji u međuspremniku.
-      # Ključ s run_id sprema novu inačicu svaki put, restore-keys vraća
-      # najsvježiju postojeću.
-      - name: Vrati dnevni zapis
-        uses: actions/cache@v4
-        with:
-          path: Data za prototip/api/dani
-          key: dani-${{ github.run_id }}
-          restore-keys: dani-
+      # Dnevni zapis (povijest od 2024., oko 25 MB) ne ide u repozitorij jer
+      # sirovi podaci u njega nikad ne ulaze. Ne ide ni u međuspremnik Actionsa:
+      # on istekne nakon sedam dana nekorištenja, pa bi se tri godine morale
+      # ponovno dohvaćati s gradskog API-ja. Stoji u Cloudflare KV-u iza releja.
+      - name: Preuzmi dnevni zapis
+        env:
+          RELEJ: ${{ secrets.RELEJ }}
+          RELEJ_KLJUC: ${{ secrets.RELEJ_KLJUC }}
+        run: python scripts/zapis.py preuzmi
 
       # Zapamti stanje prije dohvata da se poslije provjeri da nije nazadovalo.
       - name: Zapamti dosadašnji broj isplata
@@ -88,6 +87,15 @@ jobs:
             echo "::error::Nakon dohvata ima manje isplata nego prije ($POSLIJE < $PRIJE). Ne objavljujem."
             exit 1
           fi
+
+      # Tek kad je dohvat prošao i podaci nisu nazadovali, zapis se vraća u
+      # pohranu. Da se sprema ranije, pokvaren dohvat bi pregazio ispravnu
+      # povijest.
+      - name: Spremi dnevni zapis
+        env:
+          RELEJ: ${{ secrets.RELEJ }}
+          RELEJ_KLJUC: ${{ secrets.RELEJ_KLJUC }}
+        run: python scripts/zapis.py posalji
 
       - name: Objavi ako ima promjena
         run: |

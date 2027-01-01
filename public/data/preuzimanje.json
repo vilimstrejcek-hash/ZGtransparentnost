@@ -2,11 +2,11 @@
  "naslov": "Transparentnost+ — obrađeni otvoreni podaci",
  "licenca": "CC BY 4.0",
  "pripisivanje": "Transparentnost+ (STRX), obrada javnih podataka Grada Zagreba, CC BY 4.0",
- "datum_obrade": "2026-12-31",
- "pripremljeno": "2026-12-31",
+ "datum_obrade": "2027-01-01",
+ "pripremljeno": "2027-01-01",
  "razdoblje": {
   "od": "2024-01-02",
-  "do": "2026-12-29"
+  "do": "2026-12-30"
  },
  "skupovi": [
   {
@@ -33,9 +33,9 @@
   {
    "ime": "primatelji",
    "opis": "Svi primatelji po godini",
-   "redaka": 13872,
+   "redaka": 13889,
    "csv": "data/preuzimanje/primatelji.csv",
-   "bajtova": 848116
+   "bajtova": 849348
   },
   {
    "ime": "gradske_cetvrti",
@@ -54,9 +54,9 @@
   {
    "ime": "iznad_plana",
    "opis": "Stavke isplaćene iznad objavljenog plana",
-   "redaka": 82,
+   "redaka": 83,
    "csv": "data/preuzimanje/iznad_plana.csv",
-   "bajtova": 10574
+   "bajtova": 10766
   },
   {
    "ime": "po_mjesecu",

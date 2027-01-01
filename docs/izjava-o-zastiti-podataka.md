@@ -34,10 +34,6 @@ Opće uredbe o zaštiti podataka). Legitimni interes je javna kontrola trošenja
 proračunskog novca. Riječ je o informacijama javnog sektora koje su već javno
 objavljene i podložne ponovnoj uporabi.
 
-Grad Zagreb podatke objavljuje po zakonskoj obvezi. Voditelj obrade ove
-stranice tu obvezu nema, nego podatke ponovno koristi na temelju legitimnog
-interesa.
-
 ### Što se objavljuje
 
 Za pravne osobe, obrtnike i osobe u slobodnim zanimanjima: naziv, OIB, iznos,

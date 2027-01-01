@@ -49,7 +49,7 @@ daje Gradu nikakav utjecaj na sadržaj, odabir ni način prikaza podataka.
 
 ## Zaštita podataka
 
-Vidjeti [Izjavu o zaštiti podataka](izjava-o-zastiti-podataka.md).
+Vidjeti [Politiku privatnosti](politika-privatnosti.md).
 
 ---
 

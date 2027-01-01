@@ -35,10 +35,10 @@ Stranica prikazuje podatke o isplatama Grada Zagreba preuzete iz javne objave
 Grada na platformi Otvoreno. Podaci se preuzimaju automatski i prikazuju u
 obrađenom obliku.
 
-Ulažemo razuman napor da obrada bude točna i metodu javno dokumentiramo, ali
-**ne jamčimo za točnost, potpunost ni ažurnost podataka u izvoru**. Mjerodavan
-je izvor, ne naš prikaz. Opis poznatih ograničenja podataka stoji u dokumentu
-o kvaliteti podataka.
+U obradu je uložen razuman napor, a metoda je javno dokumentirana, ali se
+**ne jamči za točnost, potpunost ni ažurnost podataka u izvoru**. Mjerodavan
+je izvor, a ne ovaj prikaz. Opis poznatih ograničenja podataka stoji u
+dokumentu o kvaliteti podataka.
 
 ## Financiranje
 
@@ -49,7 +49,7 @@ daje Gradu nikakav utjecaj na sadržaj, odabir ni način prikaza podataka.
 
 ## Zaštita podataka
 
-Vidi [Izjavu o zaštiti podataka](izjava-o-zastiti-podataka.md).
+Vidjeti [Izjavu o zaštiti podataka](izjava-o-zastiti-podataka.md).
 
 ---
 

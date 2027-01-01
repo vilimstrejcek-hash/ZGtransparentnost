@@ -4,119 +4,121 @@
 
 Posljednja izmjena: 1. siječnja 2027.
 
-## 1. Tko obrađuje podatke
+## 1. Voditelj obrade
 
-Stranicu Transparentnost+ vodi **STRX, obrt za poslovno savjetovanje, vl. Vilim Strejček**, Prugina ulica 24, 10000 Zagreb, OIB 47739824559.
+Stranicu Transparentnost+ vodi **STRX, obrt za poslovno savjetovanje,
+vl. Vilim Strejček**, Prugina ulica 24, 10000 Zagreb, OIB 47739824559.
 
-Za sva pitanja o obradi podataka, zahtjeve za uklanjanje i prigovore:
-**vilim.strejcek@gmail.com**. Odgovaramo u roku od 30 dana.
+Kontakt za pitanja o obradi podataka, zahtjeve za uklanjanje i prigovore:
+**vilim.strejcek@gmail.com**.
 
 Nadzorno tijelo je Agencija za zaštitu osobnih podataka (AZOP), Selska cesta
-136, Zagreb, kojoj se možete izravno obratiti pritužbom.
+136, Zagreb.
 
-## 2. Podaci o isplatama koje objavljujemo
+## 2. Podaci o isplatama koji se objavljuju
 
-### Odakle dolaze
+### Podrijetlo podataka
 
 Svi prikazani podaci preuzeti su iz javne objave Grada Zagreba na platformi
 Otvoreno (`api.otvorenigrad.hr`). Grad ih objavljuje po **Naputku o okvirnom
 sadržaju, minimalnom skupu podataka te načinu javne objave informacija o
 trošenju sredstava** (NN 59/2023).
 
-Mi te podatke ne prikupljamo od osoba na koje se odnose, nego ih preuzimamo iz
-već objavljenog izvora i prikazujemo u drukčijem obliku.
+Podaci se ne prikupljaju od osoba na koje se odnose, nego se preuzimaju iz
+već objavljenog izvora i prikazuju u drukčijem obliku.
 
-### Na temelju čega
+### Pravna osnova
 
 Obrada se temelji na **legitimnom interesu** (članak 6. stavak 1. točka f.
 Opće uredbe o zaštiti podataka). Legitimni interes je javna kontrola trošenja
-proračunskog novca. Radi se o informacijama javnog sektora koje su već javno
+proračunskog novca. Riječ je o informacijama javnog sektora koje su već javno
 objavljene i podložne ponovnoj uporabi.
 
-Napominjemo izričito: Grad Zagreb objavljuje te podatke zato što ga na to
-obvezuje propis. **Nas taj propis ne obvezuje** — mi ih ponovno koristimo, a
-osnova za to je legitimni interes, ne zakonska obveza.
+Grad Zagreb te podatke objavljuje zato što ga na to obvezuje propis. Taj
+propis ne obvezuje voditelja obrade ove stranice — ovdje je riječ o ponovnoj
+uporabi, a osnova je legitimni interes, ne zakonska obveza.
 
-### Što objavljujemo
+### Što se objavljuje
 
 Za pravne osobe, obrtnike i osobe u slobodnim zanimanjima: naziv, OIB, iznos,
-datum, opis namjene i proračunsku klasifikaciju.
+datum, opis namjene i proračunska klasifikacija.
 
-### Što ne objavljujemo
+### Što se ne objavljuje
 
-Strožiji smo od izvora na tri mjesta:
+Obrada je na tri mjesta stroža od izvora:
 
-- **Imena i OIB-e fizičkih osoba** koje ne nastupaju u poslovnom svojstvu ne
-  prikazujemo. Te isplate prikazujemo samo zbrojno, pod oznakom „Fizičke osobe
-  (anonimizirano)".
-- **IBAN** ne objavljujemo, iako ga izvor na pojedinim mjestima sadrži. Naš ga
-  postupak obrade uklanja prije objave.
-- **Poziv na broj** ne objavljujemo, iz istog razloga.
+- **Imena i OIB-i fizičkih osoba** koje ne nastupaju u poslovnom svojstvu ne
+  prikazuju se. Te isplate prikazuju se samo zbrojno, pod oznakom „Fizičke
+  osobe (anonimizirano)".
+- **IBAN** se ne objavljuje, iako ga izvor na pojedinim mjestima sadrži.
+  Postupak obrade uklanja ga prije objave.
+- **Poziv na broj** se ne objavljuje, iz istog razloga.
 
-## 3. Vaša prava
+## 3. Prava ispitanika
 
 Ako se neki objavljeni podatak odnosi na vas, imate pravo:
 
-- **zatražiti uvid** u to koje podatke o vama prikazujemo;
+- **zatražiti uvid** u to koji se podaci o vama prikazuju;
 - **zatražiti ispravak** netočnog podatka;
 - **zatražiti brisanje** (članak 17. Opće uredbe);
 - **uložiti prigovor na obradu** (članak 21.), jer se obrada temelji na
   legitimnom interesu.
 
-Zahtjev šaljete na **vilim.strejcek@gmail.com**. Ne tražimo nikakav obrazac.
+Zahtjev se šalje na **vilim.strejcek@gmail.com**. Obrazac nije potreban.
 
-Dvije stvari koje treba reći pošteno:
+Dvije napomene:
 
-1. **Prigovor razmatramo pojedinačno** i vaganjem vaših prava protiv javnog
-   interesa. Kod isplata javnog novca pravnim osobama javni interes je u
-   pravilu jači, pa prigovor neće uvijek dovesti do uklanjanja. Ako ga
-   odbijemo, obrazložit ćemo zašto.
-2. **Uklanjanje s naše stranice ne briše podatak iz izvora.** On ostaje
+1. **Prigovor se razmatra pojedinačno**, vaganjem prava ispitanika prema
+   javnom interesu. Kod isplata javnog novca pravnim osobama javni interes je
+   u pravilu jači, pa prigovor neće uvijek dovesti do uklanjanja. Odbijanje se
+   obrazlaže.
+2. **Uklanjanje s ove stranice ne briše podatak iz izvora.** On ostaje
    objavljen na platformi Grada Zagreba, gdje se zahtjev podnosi zasebno.
 
 ## 4. Podaci o posjetiteljima stranice
 
-### Što ne radimo
+### Što se ne prikuplja
 
 Stranica **nema analitiku**, **ne postavlja kolačiće** i **ne sprema ništa u
-vaš preglednik**. Ne vodimo korisničke račune i nema prijave.
+preglednik posjetitelja**. Korisnički računi ne postoje i nema prijave.
 
-Tražilica na stranici radi **u vašem pregledniku**. Ono što upišete ne šalje
-se nigdje.
+Tražilica radi **u pregledniku posjetitelja**. Upisani pojam ne šalje se
+nikamo.
 
 ### Zapisi poslužitelja
 
 Stranicu poslužuju Cloudflare i GitHub Pages. Oni, kao i svaki web‑poslužitelj,
-bilježe tehničke podatke o zahtjevu, uključujući IP adresu. Tim zapisima ne
-pristupamo i ne koristimo ih, ali oni postoje kod tih pružatelja prema njihovim
-pravilima.
+bilježe tehničke podatke o zahtjevu, uključujući IP adresu. Tim zapisima
+voditelj obrade ne pristupa i ne koristi ih, ali oni postoje kod tih
+pružatelja prema njihovim pravilima.
 
-### Treće strane koje primaju vašu IP adresu
+### Treće strane koje primaju IP adresu
 
-Kad otvorite stranicu, vaš preglednik dohvaća dio sadržaja izravno s tuđih
-poslužitelja. Time ti poslužitelji saznaju vašu IP adresu:
+Pri otvaranju stranice preglednik dohvaća dio sadržaja izravno s tuđih
+poslužitelja. Time ti poslužitelji saznaju IP adresu posjetitelja:
 
 | Usluga | Što dohvaća | Kad |
 |---|---|---|
 | OpenStreetMap (`tile.openstreetmap.org`) | slike karte | samo na prikazu karte |
 
-Pisma poslužujemo s vlastite domene upravo zato da vaša IP adresa ne odlazi
-Googleu. To je jedina treća strana koja ostaje.
+Pisma se poslužuju s vlastite domene upravo zato da IP adresa ne odlazi
+Googleu. OpenStreetMap je jedina treća strana koja ostaje.
 
-Ne šaljemo im ništa o vama osim onoga što preglednik sam pošalje pri dohvatu
-(IP adresa, vrsta preglednika, adresa stranice s koje dolazi zahtjev).
+Tim poslužiteljima ne šalje se ništa o posjetitelju osim onoga što preglednik
+sam pošalje pri dohvatu (IP adresa, vrsta preglednika, adresa stranice s koje
+dolazi zahtjev).
 
-## 5. Koliko dugo čuvamo podatke
+## 5. Rok čuvanja
 
-Podatke o isplatama prikazujemo dok su javno dostupni u izvoru i dok stranica
-radi. Ne vodimo vlastitu arhivu starijih stanja namijenjenu objavi.
+Podaci o isplatama prikazuju se dok su javno dostupni u izvoru i dok stranica
+radi. Vlastita arhiva starijih stanja namijenjena objavi ne vodi se.
 
-Poruke koje nam pošaljete e‑poštom čuvamo dok je to potrebno za odgovor i
-eventualni dokaz o postupanju, a najdulje dvije godine.
+Poruke poslane e‑poštom čuvaju se dok je to potrebno za odgovor i eventualni
+dokaz o postupanju, a najdulje dvije godine.
 
-## 6. Izmjene ove izjave
+## 6. Izmjene izjave
 
-Izjavu mijenjamo kad se promijeni način rada stranice. Datum posljednje
+Izjava se mijenja kad se promijeni način rada stranice. Datum posljednje
 izmjene stoji na vrhu.
 
 ---
@@ -132,5 +134,5 @@ Zaklada iza OSM‑a je europska, a prijenos je nužan za funkciju, pa ga je
 dovoljno pošteno objaviti.
 
 **Što još nedostaje za potpunost** (prema točki 8. `analiza-izvora.md`):
-impressum po članku 6. Zakona o elektroničkoj trgovini, uvjeti korištenja i
-dobrovoljna izjava o pristupačnosti.
+uvjeti korištenja i dobrovoljna izjava o pristupačnosti. Impressum je u
+`impressum.md`.

@@ -25,7 +25,7 @@ sadržaju, minimalnom skupu podataka te načinu javne objave informacija o
 trošenju sredstava** (NN 59/2023).
 
 Podaci se ne prikupljaju od osoba na koje se odnose, nego se preuzimaju iz
-već objavljenog izvora i prikazuju u drukčijem obliku.
+već objavljenog izvora.
 
 ### Pravna osnova
 

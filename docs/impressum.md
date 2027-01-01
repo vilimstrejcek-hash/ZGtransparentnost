@@ -1,6 +1,6 @@
 # Impressum
 
-> **Nacrt za objavu na stranici.** Još nije objavljen — čeka odobrenje.
+> **Nacrt za objavu na stranici.** Još nije objavljen i čeka odobrenje.
 
 Podaci objavljeni u skladu s člankom 6. Zakona o elektroničkoj trgovini.
 
@@ -15,7 +15,7 @@ Prugina ulica 24, 10000 Zagreb, Hrvatska
 | Matični broj obrta (MBO) | 99244004 |
 | Broj registarskog uloška | 63757 |
 | Broj obrtnice | 21010163757 |
-| Pretežita djelatnost | 70.20.0 — savjetovanje u vezi s poslovanjem i ostalim upravljanjem |
+| Pretežita djelatnost | 70.20.0 savjetovanje u vezi s poslovanjem i ostalim upravljanjem |
 | E-pošta | vilim.strejcek@gmail.com |
 
 ## Registar

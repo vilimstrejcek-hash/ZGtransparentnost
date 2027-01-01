@@ -1,17 +1,15 @@
 # Izjava o zaštiti podataka
 
-> **Nacrt za objavu na stranici.** Nije objavljen. Polja u uglatim zagradama
-> treba popuniti prije objave — namjerno nisu upisana jer je ovaj repozitorij
-> javan.
+> **Nacrt za objavu na stranici.** Još nije objavljen — čeka odobrenje.
 
 Posljednja izmjena: 1. siječnja 2027.
 
 ## 1. Tko obrađuje podatke
 
-Stranicu Transparentnost+ vodi [naziv obrta], [adresa], OIB [OIB].
+Stranicu Transparentnost+ vodi **STRX, obrt za poslovno savjetovanje, vl. Vilim Strejček**, Prugina ulica 24, 10000 Zagreb, OIB 47739824559.
 
 Za sva pitanja o obradi podataka, zahtjeve za uklanjanje i prigovore:
-**[e-adresa]**. Odgovaramo u roku od 30 dana.
+**vilim.strejcek@gmail.com**. Odgovaramo u roku od 30 dana.
 
 Nadzorno tijelo je Agencija za zaštitu osobnih podataka (AZOP), Selska cesta
 136, Zagreb, kojoj se možete izravno obratiti pritužbom.
@@ -65,7 +63,7 @@ Ako se neki objavljeni podatak odnosi na vas, imate pravo:
 - **uložiti prigovor na obradu** (članak 21.), jer se obrada temelji na
   legitimnom interesu.
 
-Zahtjev šaljete na **[e-adresa]**. Ne tražimo nikakav obrazac.
+Zahtjev šaljete na **vilim.strejcek@gmail.com**. Ne tražimo nikakav obrazac.
 
 Dvije stvari koje treba reći pošteno:
 

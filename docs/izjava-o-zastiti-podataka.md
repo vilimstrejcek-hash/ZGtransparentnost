@@ -45,14 +45,11 @@ datum, opis namjene i proračunska klasifikacija.
 
 ### Što se ne objavljuje
 
-Obrada je na tri mjesta stroža od izvora:
-
-- **Imena i OIB-i fizičkih osoba** koje ne nastupaju u poslovnom svojstvu ne
-  prikazuju se. Te isplate prikazuju se samo zbrojno, pod oznakom „Fizičke
-  osobe (anonimizirano)".
-- **IBAN** se ne objavljuje, iako ga izvor na pojedinim mjestima sadrži.
-  Postupak obrade uklanja ga prije objave.
-- **Poziv na broj** se ne objavljuje, iz istog razloga.
+- **Imena i OIB-i fizičkih osoba** koje ne nastupaju u poslovnom svojstvu.
+  Te isplate prikazuju se samo zbrojno, pod oznakom „Fizičke osobe
+  (anonimizirano)".
+- **IBAN**, koji se uklanja prije objave.
+- **Poziv na broj**.
 
 ## 3. Prava ispitanika
 
@@ -79,8 +76,8 @@ Dvije napomene:
 
 ### Što se ne prikuplja
 
-Stranica **nema analitiku**, **ne postavlja kolačiće** i **ne sprema ništa u
-preglednik posjetitelja**. Korisnički računi ne postoje i nema prijave.
+Stranica nema analitiku, ne postavlja kolačiće i ne sprema ništa u
+preglednik posjetitelja. Korisnički računi ne postoje i nema prijave.
 
 Tražilica radi **u pregledniku posjetitelja**. Upisani pojam ne šalje se
 nikamo.
@@ -101,8 +98,7 @@ poslužitelja. Time ti poslužitelji saznaju IP adresu posjetitelja:
 |---|---|---|
 | OpenStreetMap (`tile.openstreetmap.org`) | slike karte | samo na prikazu karte |
 
-Pisma se poslužuju s vlastite domene upravo zato da IP adresa ne odlazi
-Googleu. OpenStreetMap je jedina treća strana koja ostaje.
+Pisma se poslužuju s vlastite domene.
 
 Tim poslužiteljima ne šalje se ništa o posjetitelju osim onoga što preglednik
 sam pošalje pri dohvatu (IP adresa, vrsta preglednika, adresa stranice s koje
